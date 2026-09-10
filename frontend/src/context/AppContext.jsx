@@ -1,12 +1,22 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ClusterAPI, ReportAPI, DepartmentAPI, SystemAPI } from '../services/api';
+import authService from '../services/authService';
 
 const AppContext = createContext();
 
 export function AppProvider({ children }) {
+  // Authentication & Session State
+  const [user, setUser] = useState(() => {
+    return authService.getUser();
+  });
+
+  const [token, setToken] = useState(() => {
+    return authService.getToken();
+  });
+
   // Roles: 'Student' | 'Staff' | 'Admin'
   const [currentRole, setCurrentRole] = useState(() => {
-    return localStorage.getItem('cpi_role') || 'Student';
+    return localStorage.getItem('cpi_role') || (authService.getUser()?.role) || 'Student';
   });
   
   // Theme: 'light' | 'dark'
@@ -20,12 +30,15 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [activeNotification, setActiveNotification] = useState(null);
 
-  // User Profile based on role
-  const currentUser = {
+  // Fallback preset profiles for fast previewing
+  const defaultProfiles = {
     Student: { name: 'Praveen D', email: 'praveen.student@campus.edu', id: 'u-student-01', dept: 'CSE' },
     Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@campus.edu', id: 'u-staff-01', dept: 'Maintenance' },
     Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@campus.edu', id: 'u-admin-01', dept: 'IT & Infrastructure' }
-  }[currentRole];
+  };
+
+  // Active user profile based on authenticated user or active role
+  const currentUser = user || defaultProfiles[currentRole] || defaultProfiles.Student;
 
   useEffect(() => {
     localStorage.setItem('cpi_role', currentRole);
@@ -42,6 +55,39 @@ export function AppProvider({ children }) {
 
   const toggleTheme = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  // Auth Operations
+  const login = async (credentials) => {
+    const result = await authService.login(credentials);
+    if (result.success) {
+      setUser(result.user);
+      setToken(result.token);
+      if (result.user.role) {
+        setCurrentRole(result.user.role);
+      }
+    }
+    return result;
+  };
+
+  const signup = async (userData) => {
+    const result = await authService.register(userData);
+    if (result.success) {
+      setUser(result.user);
+      setToken(result.token);
+      if (result.user.role) {
+        setCurrentRole(result.user.role);
+      }
+    }
+    return result;
+  };
+
+  const logout = () => {
+    authService.logout();
+    setUser(null);
+    setToken(null);
+    setCurrentRole('Student');
+    notify('You have been logged out.', 'info');
   };
 
   const refreshData = async () => {
@@ -85,6 +131,12 @@ export function AppProvider({ children }) {
 
   return (
     <AppContext.Provider value={{
+      user,
+      token,
+      isAuthenticated: !!token || !!user,
+      login,
+      signup,
+      logout,
       currentRole,
       setCurrentRole,
       theme,
@@ -111,3 +163,5 @@ export function useApp() {
   }
   return context;
 }
+
+export const useAuth = useApp;

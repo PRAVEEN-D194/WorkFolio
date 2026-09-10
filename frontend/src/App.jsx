@@ -7,6 +7,8 @@ import Navbar from './components/Navbar';
 
 // Pages
 import LandingLogin from './pages/LandingLogin';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
 import StudentHome from './pages/student/StudentHome';
 import MyReports from './pages/student/MyReports';
 import ReportDetail from './pages/student/ReportDetail';
@@ -55,17 +57,22 @@ export default function App() {
       <BrowserRouter>
         <MainLayout>
           <Routes>
-            {/* Landing / Login */}
+            {/* Landing & Authentication Routes */}
             <Route path="/" element={<LandingLogin />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
 
-            {/* Student Routes */}
+            {/* Student Routes & Aliases */}
             <Route path="/student" element={<StudentHome />} />
+            <Route path="/student/dashboard" element={<Navigate to="/student" replace />} />
             <Route path="/student/my-reports" element={<MyReports />} />
             <Route path="/student/report/:id" element={<ReportDetail />} />
             <Route path="/student/issues" element={<CampusIssues />} />
 
-            {/* Admin Routes */}
+            {/* Admin & Staff Routes & Aliases */}
             <Route path="/admin" element={<CommandCenter />} />
+            <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
+            <Route path="/staff/dashboard" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/clusters" element={<IssueClusters />} />
             <Route path="/admin/map" element={<CampusMap />} />
             <Route path="/admin/departments" element={<Departments />} />
