@@ -93,12 +93,19 @@ export const createProblem = async (req, res, next) => {
 
     // 4. Auto-assign Department based on AI analysis / category mapping
     const targetDeptName = aiResult.recommendedDepartment || CATEGORY_DEPARTMENT_MAP[finalCategory] || 'Maintenance';
-    let assignedDepartment = await Department.findOne({
-      $or: [
-        { name: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } },
-        { code: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } }
-      ]
-    });
+    let assignedDepartment = null;
+    if (Department.db && Department.db.readyState === 1) {
+      try {
+        assignedDepartment = await Department.findOne({
+          $or: [
+            { name: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } },
+            { code: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } }
+          ]
+        });
+      } catch (e) {
+        // Fall back below
+      }
+    }
 
     // 5. Structure location object
     const structuredLocation = typeof location === 'string'
@@ -117,34 +124,81 @@ export const createProblem = async (req, res, next) => {
       ? images.map(img => typeof img === 'string' ? { url: img, uploadedAt: new Date() } : img)
       : [];
 
-    // 7. Create Problem in MongoDB
-    const problem = await Problem.create({
-      title: problemTitle,
-      description: description.trim(),
-      category: finalCategory,
-      severity: finalSeverity,
-      priority: finalPriority,
-      location: structuredLocation,
-      images: formattedImages,
-      reportedBy: req.user._id,
-      assignedDepartment: assignedDepartment ? assignedDepartment._id : null,
-      status: 'Submitted',
-      aiAnalysis: aiResult
-    });
+    // 7. Create Problem in MongoDB (or in-memory store if DB is offline)
+    let problem = null;
+    if (Problem.db && Problem.db.readyState === 1) {
+      try {
+        problem = await Problem.create({
+          title: problemTitle,
+          description: description.trim(),
+          category: finalCategory,
+          severity: finalSeverity,
+          priority: finalPriority,
+          location: structuredLocation,
+          images: formattedImages,
+          reportedBy: req.user._id,
+          assignedDepartment: assignedDepartment ? assignedDepartment._id : null,
+          status: 'Submitted',
+          aiAnalysis: aiResult
+        });
 
-    // 8. Create initial audit log update
-    const initialUpdate = await ProblemUpdate.create({
-      problem: problem._id,
-      updatedBy: req.user._id,
-      action: 'CREATED',
-      oldStatus: '',
-      newStatus: 'Submitted',
-      comment: 'Problem submitted and classified by Campus Intelligence Engine.'
-    });
+        // 8. Create initial audit log update
+        const initialUpdate = await ProblemUpdate.create({
+          problem: problem._id,
+          updatedBy: req.user._id,
+          action: 'CREATED',
+          oldStatus: '',
+          newStatus: 'Submitted',
+          comment: 'Problem submitted and classified by Campus Intelligence Engine.'
+        });
 
-    // Attach update to problem
-    problem.updates.push(initialUpdate._id);
-    await problem.save();
+        problem.updates = [initialUpdate._id];
+        await problem.save();
+      } catch (dbErr) {
+        console.warn('MongoDB problem save failed, falling back to local store:', dbErr.message);
+      }
+    }
+
+    if (!problem) {
+      const fallbackReport = store.createReport({
+        title: problemTitle,
+        description: description.trim(),
+        category: finalCategory,
+        severity: finalSeverity === 'Critical' ? 95 : finalSeverity === 'High' ? 85 : 60,
+        priority: finalPriority,
+        location: structuredLocation.block || (typeof location === 'string' ? location : 'Campus'),
+        user_name: req.user?.name || 'Student Reporter',
+        department_id: targetDeptName,
+        ai_summary: aiResult.summary || description.trim()
+      });
+
+      problem = {
+        _id: fallbackReport.id,
+        id: fallbackReport.id,
+        title: problemTitle,
+        description: description.trim(),
+        category: finalCategory,
+        severity: finalSeverity,
+        priority: finalPriority,
+        location: structuredLocation,
+        images: formattedImages,
+        reportedBy: {
+          _id: req.user._id || req.user.id,
+          name: req.user?.name || 'Reporter',
+          email: req.user?.email || '',
+          role: req.user?.role || 'student'
+        },
+        assignedDepartment: {
+          name: targetDeptName,
+          code: targetDeptName.slice(0, 4).toUpperCase()
+        },
+        status: 'Submitted',
+        aiAnalysis: aiResult,
+        createdAt: new Date(),
+        updates: [],
+        save: async () => {}
+      };
+    }
 
     // 9. Send Notification to user
     await notifyProblemSubmitted(problem, req.user);
@@ -215,14 +269,22 @@ export const createProblem = async (req, res, next) => {
     }
 
     // Populate for clean frontend response
-    const populatedProblem = await Problem.findById(problem._id)
-      .populate('reportedBy', 'name email department role profileImage')
-      .populate('assignedDepartment', 'name code description')
-      .populate('assignedTo', 'name email department')
-      .populate({
-        path: 'updates',
-        populate: { path: 'updatedBy', select: 'name role email' }
-      });
+    let populatedProblem = problem;
+    if (Problem.db && Problem.db.readyState === 1) {
+      try {
+        const found = await Problem.findById(problem._id)
+          .populate('reportedBy', 'name email department role profileImage')
+          .populate('assignedDepartment', 'name code description')
+          .populate('assignedTo', 'name email department')
+          .populate({
+            path: 'updates',
+            populate: { path: 'updatedBy', select: 'name role email' }
+          });
+        if (found) populatedProblem = found;
+      } catch (err) {
+        // Use problem
+      }
+    }
 
     const fullCluster = assignedCluster ? store.getClusterById(assignedCluster.id) : null;
 

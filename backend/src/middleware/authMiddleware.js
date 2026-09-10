@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { verifyToken } from '../utils/security.js';
+import { store } from '../db/store.js';
 
 /**
  * Protect routes: verifies JWT and attaches active authenticated user to req.user
@@ -30,12 +31,32 @@ export const authenticateUser = async (req, res, next) => {
       });
     }
 
-    // Lookup user in MongoDB
-    let user = await User.findById(decoded.id).select('-password');
+    // Lookup user in MongoDB or local store
+    let user = null;
+    if (User.db && User.db.readyState === 1) {
+      try {
+        user = await User.findById(decoded.id).select('-password');
+        if (!user && decoded.email) {
+          user = await User.findOne({ email: decoded.email.toLowerCase() }).select('-password');
+        }
+      } catch (err) {
+        // Fall back below
+      }
+    }
 
-    // Fallback lookup by email if id format was changed
-    if (!user && decoded.email) {
-      user = await User.findOne({ email: decoded.email.toLowerCase() }).select('-password');
+    if (!user) {
+      const storeUser = store.getUserById(decoded.id) || (decoded.email ? store.getUserByEmail(decoded.email) : null);
+      if (storeUser) {
+        user = {
+          _id: storeUser.id,
+          id: storeUser.id,
+          name: storeUser.name,
+          email: storeUser.email,
+          role: storeUser.role ? storeUser.role.toLowerCase() : 'student',
+          department: storeUser.department || '',
+          isActive: true
+        };
+      }
     }
 
     if (!user) {

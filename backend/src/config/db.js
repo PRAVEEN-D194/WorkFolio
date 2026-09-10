@@ -5,9 +5,10 @@ dotenv.config();
 const connectDB = async () => {
   try {
     const mongoURI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/campus_problem_intelligence';
+    mongoose.set('bufferCommands', false);
     
     const conn = await mongoose.connect(mongoURI, {
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 2000,
     });
 
     console.log(`✅ MongoDB connected successfully (${conn.connection.host}/${conn.connection.name})`);

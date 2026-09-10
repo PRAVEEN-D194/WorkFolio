@@ -732,9 +732,17 @@ class DataStore {
     return this.users.find(u => u.email && u.email.trim().toLowerCase() === normalized) || null;
   }
 
+  getUserByEmail(email) {
+    return this.findUserByEmail(email);
+  }
+
   findUserById(id) {
     if (!id) return null;
     return this.users.find(u => u.id === id) || null;
+  }
+
+  getUserById(id) {
+    return this.findUserById(id);
   }
 
   createUser({ name, email, password, role = 'Student', department = 'General' }) {
