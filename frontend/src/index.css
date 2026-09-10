@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Light Theme */
+  --bg: #F5F6F4;
+  --surface: #FFFFFF;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --ink: #1C2321;
+  --ink-muted: #5B6462;
+  --border: #DCE0DE;
+  --accent: #2B4C43;
+
+  --signal-high: #C1432A;
+  --signal-mid: #C98A2C;
+  --signal-low: #3E7C59;
+}
+
+.dark {
+  /* Dark Theme */
+  --bg: #10151A;
+  --surface: #1A2126;
+  --surface-glass: rgba(26, 33, 38, 0.65);
+  --ink: #ECEEEC;
+  --ink-muted: #93A09B;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #6FA98C;
+
+  --signal-high: #E2604A;
+  --signal-mid: #E0A94D;
+  --signal-low: #5FA97B;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Glass Effect strictly restricted to Navbar & Hero Reveal Modal */
+.nav-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-glass-reveal {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+}
+
+/* Standard Control Room Cards */
+.control-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+/* Signal dots */
+.dot-high {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--signal-high);
+}
+
+.dot-mid {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--signal-mid);
+}
+
+.dot-low {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--signal-low);
+}
+
+/* Minimalist scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-muted);
+}

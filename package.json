@@ -1,0 +1,19 @@
+{
+  "name": "workfolio-campus-problem-intelligence",
+  "version": "1.0.0",
+  "description": "Campus Problem Intelligence System - Solution Sailors (Praveen D, V Sanjith, Litheshwaramoorthi S, Farhan Sohail J)",
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "start:backend": "cd backend && npm start",
+    "build:frontend": "cd frontend && npm run build"
+  },
+  "keywords": [
+    "campus-intelligence",
+    "pgvector",
+    "gemini",
+    "openai-embeddings",
+    "issue-clustering"
+  ],
+  "author": "Solution Sailors"
+}
