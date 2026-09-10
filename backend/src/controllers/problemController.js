@@ -173,6 +173,7 @@ export const createProblem = async (req, res, next) => {
 export const getMyProblems = async (req, res, next) => {
   try {
     const problems = await Problem.find({ reportedBy: req.user._id })
+      .populate('reportedBy', 'name email department role profileImage')
       .populate('assignedDepartment', 'name code description')
       .populate('assignedTo', 'name email department')
       .populate({
@@ -184,7 +185,8 @@ export const getMyProblems = async (req, res, next) => {
     return res.json({
       success: true,
       count: problems.length,
-      data: problems
+      data: problems,
+      reports: problems
     });
   } catch (error) {
     next(error);
@@ -222,14 +224,11 @@ export const getProblemById = async (req, res, next) => {
       });
     }
 
-    // Role check: If student, check if they are the reporter
-    if (req.user.role === 'student' && String(problem.reportedBy._id || problem.reportedBy) !== String(req.user._id)) {
-      // Optional: students can view general details but not private sensitive audit logs
-    }
-
     return res.json({
       success: true,
-      data: problem
+      data: problem,
+      report: problem,
+      history: problem.updates || []
     });
   } catch (error) {
     next(error);
@@ -372,7 +371,7 @@ export const getProblems = async (req, res, next) => {
 export const updateProblemStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { status, comment = '' } = req.body;
+    let { status, comment = '', notes = '' } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
@@ -381,12 +380,35 @@ export const updateProblemStatus = async (req, res, next) => {
       });
     }
 
-    if (!status || !PROBLEM_STATUSES.includes(status)) {
+    if (!status || !String(status).trim()) {
       return res.status(400).json({
         success: false,
-        message: `Invalid status. Allowed values: ${PROBLEM_STATUSES.join(', ')}`
+        message: 'Status value is required.'
       });
     }
+
+    const cleanInput = String(status).trim().toLowerCase();
+    let matchedStatus = PROBLEM_STATUSES.find(
+      s => s.toLowerCase() === cleanInput
+    );
+
+    // Handle common synonyms
+    if (!matchedStatus) {
+      if (cleanInput === 'acknowledge') matchedStatus = 'Acknowledged';
+      else if (cleanInput === 'progress' || cleanInput === 'in-progress') matchedStatus = 'In Progress';
+      else if (cleanInput === 'resolve') matchedStatus = 'Resolved';
+      else if (cleanInput === 'reject') matchedStatus = 'Rejected';
+      else if (cleanInput === 'submit' || cleanInput === 'reported') matchedStatus = 'Submitted';
+    }
+
+    if (!matchedStatus) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status "${status}". Allowed values: ${PROBLEM_STATUSES.join(', ')}`
+      });
+    }
+
+    status = matchedStatus;
 
     const problem = await Problem.findById(id);
     if (!problem) {
@@ -412,7 +434,7 @@ export const updateProblemStatus = async (req, res, next) => {
       action: 'STATUS_CHANGED',
       oldStatus,
       newStatus: status,
-      comment: comment || `Status updated from ${oldStatus} to ${status}`
+      comment: comment || notes || `Status updated from ${oldStatus} to ${status}`
     });
 
     problem.updates.push(updateRecord._id);
@@ -422,18 +444,19 @@ export const updateProblemStatus = async (req, res, next) => {
     await notifyStatusChanged(problem, oldStatus, status, req.user);
 
     const updatedProblem = await Problem.findById(problem._id)
-      .populate('reportedBy', 'name email department')
-      .populate('assignedDepartment', 'name code')
+      .populate('reportedBy', 'name email department role profileImage')
+      .populate('assignedDepartment', 'name code description')
       .populate('assignedTo', 'name email department')
       .populate({
         path: 'updates',
-        populate: { path: 'updatedBy', select: 'name role' }
+        populate: { path: 'updatedBy', select: 'name role email' }
       });
 
     return res.json({
       success: true,
       message: `Problem status successfully updated to ${status}.`,
-      data: updatedProblem
+      data: updatedProblem,
+      report: updatedProblem
     });
   } catch (error) {
     next(error);

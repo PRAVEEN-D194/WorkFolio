@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: {
     'Content-Type': 'application/json'
   }
@@ -23,17 +23,17 @@ export const AuthAPI = {
   logout: () => api.post('/auth/logout')
 };
 
-// export const ProblemAPI = {
-//   previewAnalysis: (data) => api.post('/problems/analyze', data),
-//   createProblem: (data) => api.post('/problems', data),
-//   getMyProblems: () => api.get('/problems/my'),
-//   getProblems: (params) => api.get('/problems', { params }),
-//   getProblemById: (id) => api.get(`/problems/${id}`),
-//   updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
-//   assignStaff: (id, data) => api.put(`/problems/${id}/assign`, data),
-//   assignDepartment: (id, data) => api.put(`/problems/${id}/department`, data),
-//   reopenProblem: (id, data) => api.put(`/problems/${id}/reopen`, data)
-// };
+export const ProblemAPI = {
+  previewAnalysis: (data) => api.post('/problems/analyze', data),
+  createProblem: (data) => api.post('/problems', data),
+  getMyProblems: () => api.get('/problems/my'),
+  getProblems: (params) => api.get('/problems', { params }),
+  getProblemById: (id) => api.get(`/problems/${id}`),
+  updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
+  assignStaff: (id, data) => api.put(`/problems/${id}/assign`, data),
+  assignDepartment: (id, data) => api.put(`/problems/${id}/department`, data),
+  reopenProblem: (id, data) => api.put(`/problems/${id}/reopen`, data)
+};
 
 export const DepartmentAPI = {
   getDepartments: () => api.get('/departments'),
@@ -53,14 +53,14 @@ export const AdminAPI = {
   getProblems: (params) => api.get('/admin/problems', { params })
 };
 
-// Backward-compatible Report and Cluster APIs
+// Backward-compatible Report API mapping directly to real MongoDB endpoints
 export const ReportAPI = {
-  previewAnalysis: (data) => api.post('/reports/analyze', data),
-  submitReport: (data) => api.post('/reports', data),
-  getReports: (params) => api.get('/reports', { params }),
-  getMyReports: (params) => api.get('/reports/my', { params }),
-  getReportById: (id) => api.get(`/reports/${id}`),
-  updateStatus: (id, data) => api.patch(`/reports/${id}/status`, data),
+  previewAnalysis: (data) => api.post('/problems/analyze', data),
+  submitReport: (data) => api.post('/problems', data),
+  getReports: (params) => api.get('/problems', { params }),
+  getMyReports: (params) => api.get('/problems/my', { params }),
+  getReportById: (id) => api.get(`/problems/${id}`),
+  updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
   splitReport: (id, data) => api.post(`/reports/${id}/split`, data)
 };
 

@@ -21,12 +21,14 @@ export const PROBLEM_SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
 export const PROBLEM_PRIORITIES = ['Low', 'Medium', 'High', 'Urgent'];
 export const PROBLEM_STATUSES = [
   'Submitted',
+  'Acknowledged',
   'Under Review',
   'Assigned',
   'In Progress',
   'Resolved',
   'Rejected',
-  'Reopened'
+  'Reopened',
+  'Reported'
 ];
 
 const imageSchema = new mongoose.Schema(

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
-import { ReportAPI } from '../../services/api';
+import { ProblemAPI } from '../../services/api';
 import AIReadbackModal from '../../components/AIReadbackModal';
 import HeroDetectionModal from '../../components/HeroDetectionModal';
 import { Send, MapPin, Camera, UserCheck, ShieldAlert, Sparkles, AlertCircle } from 'lucide-react';
@@ -17,6 +18,7 @@ const BUILDINGS = [
 ];
 
 export default function StudentHome() {
+  const navigate = useNavigate();
   const { currentUser, refreshData, notify } = useApp();
 
   const [description, setDescription] = useState('');
@@ -61,27 +63,31 @@ export default function StudentHome() {
   // Step 1: Trigger AI Read-back
   const handleFormSubmit = async (e) => {
     e.preventDefault();
-    if (!description.trim()) {
+    if (!description || !description.trim()) {
       notify('Please describe the campus problem.', 'error');
       return;
     }
 
     try {
       setIsAnalyzing(true);
-      const res = await ReportAPI.previewAnalysis({
-        description,
+      const res = await ProblemAPI.previewAnalysis({
+        description: description.trim(),
         location
       });
-      setAiReadbackData(res.data);
+      const data = res.data?.data || res.data;
+      setAiReadbackData(data);
       setIsReadbackOpen(true);
     } catch (err) {
-      // Local preview fallback if backend AI preview takes time
+      // Intelligent heuristic fallback preview
       setAiReadbackData({
-        category: 'Wi-Fi',
+        category: description.toLowerCase().includes('wifi') || description.toLowerCase().includes('internet') ? 'Internet & Network' :
+                  description.toLowerCase().includes('water') || description.toLowerCase().includes('pipe') ? 'Plumbing' :
+                  description.toLowerCase().includes('electric') || description.toLowerCase().includes('spark') ? 'Electrical' : 'Infrastructure',
         severity: 'High',
-        severityScore: 90,
+        severityScore: 85,
+        priority: 'High',
         summary: description,
-        department: 'IT'
+        department: 'Maintenance'
       });
       setIsReadbackOpen(true);
     } finally {
@@ -89,38 +95,57 @@ export default function StudentHome() {
     }
   };
 
-  // Step 2: Final Ingestion after AI confirmation
+  // Step 2: Final Ingestion into MongoDB after AI confirmation
   const handleConfirmSubmission = async () => {
     try {
       setIsSubmitting(true);
       const payload = {
-        description,
-        location,
-        isAnonymous,
-        userName: currentUser.name,
-        userEmail: currentUser.email,
-        imageUrl: selectedImage
+        title: description.trim().slice(0, 60) + (description.length > 60 ? '...' : ''),
+        description: description.trim(),
+        category: aiReadbackData?.category || 'Other',
+        severity: aiReadbackData?.severity || 'Medium',
+        priority: aiReadbackData?.priority || 'Medium',
+        location: {
+          block: location,
+          floor: '',
+          room: '',
+          description: location
+        },
+        images: selectedImage ? [selectedImage] : []
       };
 
-      const res = await ReportAPI.submitReport(payload);
+      const res = await ProblemAPI.createProblem(payload);
+
       setIsReadbackOpen(false);
 
-      // Trigger Hero Animation if recurring issue detected
+      // Check if recurring issue detected
       if (res.data?.isRecurring) {
         setHeroModalData(res.data.heroAnimationData);
         setIsHeroModalOpen(true);
-      } else {
-        notify('Incident report logged in campus registry.', 'success');
       }
+
+      notify('Problem reported successfully and stored in MongoDB.', 'success');
 
       // Reset form
       setDescription('');
       setSelectedImage(null);
+
+      // Refresh real MongoDB data
       await refreshData();
+
+      // Navigate to My Problems page
+      navigate('/student/my-reports');
     } catch (err) {
-      notify('Report saved locally in active session.', 'success');
-      setIsReadbackOpen(false);
-      setDescription('');
+      console.error('Submission error:', err);
+      let errorMsg = 'Unable to save your problem right now. Please try again.';
+      if (err.response?.status === 401) {
+        errorMsg = 'Your session has expired. Please login again.';
+      } else if (err.response?.data?.message) {
+        errorMsg = err.response.data.message;
+      } else if (!err.response) {
+        errorMsg = 'Unable to connect to server. Please try again.';
+      }
+      notify(errorMsg, 'error');
     } finally {
       setIsSubmitting(false);
     }

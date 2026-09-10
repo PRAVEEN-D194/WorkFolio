@@ -243,6 +243,85 @@ const DEFAULT_REPORTS = [
   }
 ];
 
+// Unified Problem adapter for real MongoDB documents
+export function formatProblemToReport(p) {
+  if (!p) return null;
+  const id = p._id ? String(p._id) : (p.id || String(Math.random()));
+
+  // Location string formatting
+  let locationStr = 'Campus';
+  if (typeof p.location === 'string') {
+    locationStr = p.location;
+  } else if (p.location && typeof p.location === 'object') {
+    const parts = [
+      p.location.block,
+      p.location.floor ? `Floor ${p.location.floor}` : '',
+      p.location.room,
+      p.location.description
+    ].filter(Boolean);
+    locationStr = parts.length > 0 ? parts.join(' - ') : (p.location.block || 'Campus');
+  }
+
+  // Department name formatting
+  let deptName = 'Maintenance';
+  if (typeof p.assignedDepartment === 'string') {
+    deptName = p.assignedDepartment;
+  } else if (p.assignedDepartment && p.assignedDepartment.name) {
+    deptName = p.assignedDepartment.name;
+  } else if (p.department_id) {
+    deptName = p.department_id;
+  } else if (p.aiAnalysis?.recommendedDepartment) {
+    deptName = p.aiAnalysis.recommendedDepartment;
+  }
+
+  // Reporter name & email
+  let reporterName = 'Student Reporter';
+  let reporterEmail = '';
+  if (p.reportedBy && typeof p.reportedBy === 'object') {
+    reporterName = p.reportedBy.name || reporterName;
+    reporterEmail = p.reportedBy.email || '';
+  } else if (p.user_name) {
+    reporterName = p.user_name;
+    reporterEmail = p.user_email || '';
+  }
+
+  // Priority score
+  const priorityScore = p.priority_score || (
+    p.severity === 'Critical' ? 98 :
+    p.severity === 'High' ? 88 :
+    p.severity === 'Medium' ? 70 : 45
+  );
+
+  return {
+    _id: id,
+    id: id,
+    title: p.title || p.description,
+    description: p.description || p.title,
+    category: p.category || 'Other',
+    severity: p.severity || 'Medium',
+    priority: p.priority || 'Medium',
+    priority_score: priorityScore,
+    location: locationStr,
+    rawLocation: p.location,
+    department_id: deptName,
+    assignedDepartment: p.assignedDepartment,
+    assignedTo: p.assignedTo,
+    status: p.status || 'Submitted',
+    created_at: p.createdAt || p.created_at || new Date().toISOString(),
+    createdAt: p.createdAt || p.created_at || new Date().toISOString(),
+    updatedAt: p.updatedAt || p.updated_at || new Date().toISOString(),
+    resolvedAt: p.resolvedAt || null,
+    user_name: reporterName,
+    user_email: reporterEmail,
+    reportedBy: p.reportedBy,
+    ai_summary: p.aiAnalysis?.summary || p.ai_summary || p.description,
+    aiAnalysis: p.aiAnalysis,
+    updates: p.updates || [],
+    images: p.images || [],
+    cluster_id: p.cluster_id || null
+  };
+}
+
 export function AppProvider({ children }) {
   // Authentication & Session State
   const [user, setUser] = useState(() => {
@@ -362,9 +441,8 @@ export function AppProvider({ children }) {
   const refreshData = async () => {
     try {
       setLoading(true);
-      await ensureSession(currentRole);
 
-      // 1. Fetch Clusters (open to all authenticated roles)
+      // 1. Fetch Clusters
       try {
         const clusterRes = await ClusterAPI.getClusters();
         const incomingClusters = clusterRes.data?.clusters || (Array.isArray(clusterRes.data) ? clusterRes.data : []);
@@ -372,54 +450,51 @@ export function AppProvider({ children }) {
           setClusters(incomingClusters);
         }
       } catch (cErr) {
-        console.warn('Clusters fetch error, keeping default clusters:', cErr.message);
+        // Clusters optional
       }
 
-      // 2. Fetch Reports (Role-aware: student uses /reports/my, staff/admin uses /reports)
+      // 2. Fetch Real Problems from MongoDB
       try {
         const role = (user?.role || authService.getUser()?.role || currentRole || 'Student').toLowerCase();
-        let fetchedReports = [];
+        let fetchedRaw = [];
 
         if (role === 'admin' || role === 'staff') {
           try {
             const res = await ReportAPI.getReports();
-            fetchedReports = res.data?.reports || (Array.isArray(res.data) ? res.data : []);
+            fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
           } catch (rErr) {
-            console.warn('Admin/staff reports fetch error:', rErr.message);
+            console.warn('Admin/staff problems fetch notice:', rErr.message);
           }
         } else {
-          // Student role
+          // Student role: fetch user's reported problems from MongoDB
           try {
             const myRes = await ReportAPI.getMyReports();
-            fetchedReports = myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
+            fetchedRaw = myRes.data?.data || myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
           } catch (mErr) {
-            console.warn('Student reports fetch error:', mErr.message);
+            console.warn('Student problems fetch notice:', mErr.message);
           }
         }
 
-        // If backend returned reports, update state; otherwise preserve default reports so list is NEVER empty
-        if (fetchedReports && fetchedReports.length > 0) {
-          setReports(fetchedReports);
-        } else {
-          // Keep rich default reports
-          setReports(prev => prev.length > 0 ? prev : DEFAULT_REPORTS);
+        if (Array.isArray(fetchedRaw)) {
+          const formatted = fetchedRaw.map(formatProblemToReport).filter(Boolean);
+          setReports(formatted);
         }
       } catch (rErr) {
-        console.warn('Reports fetch error, preserving reports:', rErr.message);
-        setReports(prev => prev.length > 0 ? prev : DEFAULT_REPORTS);
+        console.warn('Problems fetch error:', rErr.message);
       }
 
-      // 3. Fetch Departments
+      // 3. Fetch Departments from MongoDB
       try {
         const deptRes = await DepartmentAPI.getDepartments();
-        if (deptRes.data?.departments?.length > 0) {
-          setDepartments(deptRes.data.departments);
+        const incomingDepts = deptRes.data?.departments || deptRes.data?.data || (Array.isArray(deptRes.data) ? deptRes.data : []);
+        if (incomingDepts.length > 0) {
+          setDepartments(incomingDepts);
         }
       } catch (dErr) {
         // Safe default departments
       }
     } catch (err) {
-      console.error('Failed to refresh data:', err);
+      console.error('Failed to refresh data from MongoDB:', err);
     } finally {
       setLoading(false);
     }

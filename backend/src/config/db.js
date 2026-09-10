@@ -10,14 +10,14 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
     });
 
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}/${conn.connection.name}`);
+    console.log(`MongoDB connected successfully (${conn.connection.host}/${conn.connection.name})`);
     return conn;
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
-    // We log error but don't exit process immediately in dev so developers can see what went wrong
     if (process.env.NODE_ENV === 'production') {
       process.exit(1);
     }
+    throw error;
   }
 };
 

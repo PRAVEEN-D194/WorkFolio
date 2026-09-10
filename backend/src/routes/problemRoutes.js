@@ -35,6 +35,7 @@ router.put('/:id/reopen', authenticateUser, reopenProblem);
 
 // 7. Staff/Admin Status Updates
 router.put('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
+router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
 
 // 8. Staff/Admin Staff Assignment
 router.put('/:id/assign', authenticateUser, requireRole('staff', 'admin'), assignStaff);

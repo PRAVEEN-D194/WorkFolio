@@ -4,7 +4,7 @@ import { ReportAPI } from '../../services/api';
 import PriorityBadge from '../../components/PriorityBadge';
 import { Search, Split, FileText } from 'lucide-react';
 
-const STATUS_OPTIONS = ['Reported', 'Acknowledged', 'In Progress', 'Resolved'];
+const STATUS_OPTIONS = ['Submitted', 'Acknowledged', 'In Progress', 'Resolved', 'Rejected'];
 
 export default function RawReports() {
   const { reports, clusters, refreshData, notify } = useApp();
@@ -12,12 +12,13 @@ export default function RawReports() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [departmentFilter, setDepartmentFilter] = useState('ALL');
+  const [updatingId, setUpdatingId] = useState(null);
 
   const reportList = reports || [];
 
   // Filtered reports
   const filteredReports = reportList.filter((r) => {
-    if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
+    if (statusFilter !== 'ALL' && (r.status || '').toLowerCase() !== statusFilter.toLowerCase()) return false;
     if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
     if (departmentFilter !== 'ALL' && r.department_id !== departmentFilter) return false;
     if (searchTerm) {
@@ -32,15 +33,19 @@ export default function RawReports() {
 
   const handleStatusChange = async (reportId, newStatus) => {
     try {
+      setUpdatingId(reportId);
       await ReportAPI.updateStatus(reportId, {
         status: newStatus,
-        updatedBy: 'Praveen D (Lead Admin)',
-        notes: `Admin transitioned status to ${newStatus}`
+        comment: `Admin transitioned status to ${newStatus}`
       });
       await refreshData();
-      notify(`Status updated to ${newStatus}.`, 'success');
+      notify(`Status successfully updated to "${newStatus}".`, 'success');
     } catch (err) {
-      notify('Failed to update status on server.', 'error');
+      console.error('Status update error:', err);
+      const msg = err.response?.data?.message || 'Failed to update report status on server.';
+      notify(msg, 'error');
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -128,10 +133,9 @@ export default function RawReports() {
           className="px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer"
         >
           <option value="ALL">All Statuses</option>
-          <option value="Reported">Reported</option>
-          <option value="Acknowledged">Acknowledged</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Resolved">Resolved</option>
+          {STATUS_OPTIONS.map(st => (
+            <option key={st} value={st}>{st}</option>
+          ))}
         </select>
 
       </div>
@@ -218,10 +222,14 @@ export default function RawReports() {
                     <td className="py-4 px-4 whitespace-nowrap">
                       <select
                         value={report.status}
-                        onChange={(e) => handleStatusChange(report.id, e.target.value)}
-                        className={`text-xs font-semibold rounded-full px-3 py-1 border border-slate-200 bg-white focus:outline-none cursor-pointer shadow-2xs ${
-                          report.status === 'Resolved' ? 'text-emerald-600' :
-                          report.status === 'In Progress' ? 'text-amber-600' : 'text-slate-800'
+                        disabled={updatingId === (report._id || report.id)}
+                        onChange={(e) => handleStatusChange(report._id || report.id, e.target.value)}
+                        className={`text-xs font-semibold rounded-full px-3 py-1 border border-slate-200 bg-white focus:outline-none cursor-pointer shadow-2xs transition-all ${
+                          report.status === 'Resolved' ? 'text-emerald-700 bg-emerald-50 border-emerald-300' :
+                          report.status === 'In Progress' ? 'text-amber-700 bg-amber-50 border-amber-300' :
+                          report.status === 'Acknowledged' ? 'text-blue-700 bg-blue-50 border-blue-300' :
+                          report.status === 'Rejected' ? 'text-rose-700 bg-rose-50 border-rose-300' :
+                          'text-indigo-700 bg-indigo-50 border-indigo-300'
                         }`}
                       >
                         {STATUS_OPTIONS.map(st => (

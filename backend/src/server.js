@@ -25,10 +25,13 @@ import { notFound, errorHandler } from './middleware/errorMiddleware.js';
 dotenv.config();
 
 // Connect to MongoDB
-connectDB().then(() => {
-  // Automatically seed initial departments and default roles if needed
-  seedInitialData();
-});
+connectDB()
+  .then(() => {
+    seedInitialData();
+  })
+  .catch((err) => {
+    console.error('Failed to initialize MongoDB connection:', err.message);
+  });
 
 const app = express();
 const PORT = process.env.PORT || 5000;

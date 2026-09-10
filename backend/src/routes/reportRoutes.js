@@ -26,8 +26,11 @@ router.get('/', authenticateUser, requireRole('staff', 'admin'), getReports);
 // Authenticated users can view specific report detail
 router.get('/:id', authenticateUser, getReportById);
 
+import { updateProblemStatus } from '../controllers/problemController.js';
+
 // Staff and Admin can update status
-router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateStatus);
+router.put('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
+router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
 
 // Admin only: Split report from cluster
 router.post('/:id/split', authenticateUser, requireRole('admin'), splitReport);

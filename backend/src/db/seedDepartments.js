@@ -82,6 +82,96 @@ export async function seedInitialData() {
       console.log(`  ✓ Default Student created: ${studentEmail} (password: Student@123)`);
     }
 
+    // 5. Seed initial problems in MongoDB if collection is empty
+    const Problem = (await import('../models/Problem.js')).default;
+    const ProblemUpdate = (await import('../models/ProblemUpdate.js')).default;
+    
+    const problemCount = await Problem.countDocuments();
+    if (problemCount === 0 && studentUser) {
+      console.log('🌱 Seeding initial campus problem documents in MongoDB...');
+      const itDept = await Department.findOne({ code: 'ITS' }) || await Department.findOne({ code: 'MAINT' });
+      const plumbDept = await Department.findOne({ code: 'PLUMB' }) || await Department.findOne({ code: 'MAINT' });
+      const elecDept = await Department.findOne({ code: 'ELEC' }) || await Department.findOne({ code: 'MAINT' });
+
+      const sampleProblems = [
+        {
+          title: 'Block C Wi-Fi Degradation on 3rd Floor',
+          description: 'No WiFi in Block C 3rd floor lab rooms, signal drops completely during class sessions.',
+          category: 'Internet & Network',
+          severity: 'High',
+          priority: 'High',
+          location: { block: 'Block C', floor: '3', room: 'Lab 4', description: 'Block C 3rd Floor' },
+          reportedBy: studentUser._id,
+          assignedDepartment: itDept?._id,
+          status: 'In Progress',
+          aiAnalysis: {
+            category: 'Internet & Network',
+            severity: 'High',
+            priority: 'High',
+            recommendedDepartment: 'IT Support',
+            summary: 'Wi-Fi service is unavailable in Block C 3rd floor labs.',
+            extractedKeywords: ['wifi', 'block c', '3rd floor', 'signal drop'],
+            confidence: 0.96
+          }
+        },
+        {
+          title: 'Hostel B Water Supply Breakdown',
+          description: 'No water supply in Hostel B 3rd floor restrooms, taps running dry since morning.',
+          category: 'Plumbing',
+          severity: 'High',
+          priority: 'High',
+          location: { block: 'Hostel B', floor: '3', room: 'Restroom 302', description: 'Hostel B' },
+          reportedBy: studentUser._id,
+          assignedDepartment: plumbDept?._id,
+          status: 'In Progress',
+          aiAnalysis: {
+            category: 'Plumbing',
+            severity: 'High',
+            priority: 'High',
+            recommendedDepartment: 'Plumbing',
+            summary: 'Water shortage in 3rd floor restrooms of Hostel B.',
+            extractedKeywords: ['water', 'hostel b', 'restroom', 'taps'],
+            confidence: 0.92
+          }
+        },
+        {
+          title: 'Main Block Corridor Light Flickering & Panel Sparking',
+          description: 'Main Block corridor lights flickering violently and sparking sound near main panel room 104.',
+          category: 'Electrical',
+          severity: 'High',
+          priority: 'Urgent',
+          location: { block: 'Main Block', floor: '1', room: 'Room 104', description: 'Main Block 1st Floor' },
+          reportedBy: studentUser._id,
+          assignedDepartment: elecDept?._id,
+          status: 'Submitted',
+          aiAnalysis: {
+            category: 'Electrical',
+            severity: 'High',
+            priority: 'Urgent',
+            recommendedDepartment: 'Electrical',
+            summary: 'Main Block corridor electrical breaker sparking near panel 104.',
+            extractedKeywords: ['electrical', 'sparking', 'main block', 'panel'],
+            confidence: 0.95
+          }
+        }
+      ];
+
+      for (const sp of sampleProblems) {
+        const doc = await Problem.create(sp);
+        const up = await ProblemUpdate.create({
+          problem: doc._id,
+          updatedBy: studentUser._id,
+          action: 'CREATED',
+          oldStatus: '',
+          newStatus: doc.status,
+          comment: 'Initial problem registered in MongoDB campus registry.'
+        });
+        doc.updates.push(up._id);
+        await doc.save();
+        console.log(`  ✓ Sample problem created in MongoDB: ${doc.title}`);
+      }
+    }
+
     console.log('✨ Seed process completed successfully.\n');
   } catch (error) {
     console.error('❌ Seed error:', error.message);

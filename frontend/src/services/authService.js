@@ -16,7 +16,7 @@ export const authService = {
       this.saveSession(user, token, rememberMe);
       return { success: true, user, token };
     } catch (error) {
-      const message = error.response?.data?.error || 'Invalid email or password.';
+      const message = error.response?.data?.message || error.response?.data?.error || 'Invalid email or password.';
       return { success: false, error: message };
     }
   },
@@ -32,7 +32,7 @@ export const authService = {
       this.saveSession(user, token, true);
       return { success: true, user, token };
     } catch (error) {
-      const message = error.response?.data?.error || 'Registration failed. Please check your information.';
+      const message = error.response?.data?.message || error.response?.data?.error || 'Registration failed. Please check your information.';
       return { success: false, error: message };
     }
   },
