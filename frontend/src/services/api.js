@@ -55,11 +55,12 @@ export const AdminAPI = {
 
 // Backward-compatible Report and Cluster APIs
 export const ReportAPI = {
-  previewAnalysis: (data) => api.post('/problems/analyze', data),
-  submitReport: (data) => api.post('/problems', data),
-  getReports: (params) => api.get('/problems', { params }),
-  getReportById: (id) => api.get(`/problems/${id}`),
-  updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
+  previewAnalysis: (data) => api.post('/reports/analyze', data),
+  submitReport: (data) => api.post('/reports', data),
+  getReports: (params) => api.get('/reports', { params }),
+  getMyReports: (params) => api.get('/reports/my', { params }),
+  getReportById: (id) => api.get(`/reports/${id}`),
+  updateStatus: (id, data) => api.patch(`/reports/${id}/status`, data),
   splitReport: (id, data) => api.post(`/reports/${id}/split`, data)
 };
 

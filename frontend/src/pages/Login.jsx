@@ -139,10 +139,10 @@ export default function Login() {
         
         {/* Header */}
         <div className="space-y-1.5 text-left">
-          <h2 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-ink">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
             Welcome Back
           </h2>
-          <p className="text-xs sm:text-sm text-ink-muted">
+          <p className="typography-card-desc text-xs sm:text-sm text-ink-muted">
             Sign in with your CIT Chennai credentials to continue.
           </p>
         </div>
@@ -219,7 +219,7 @@ export default function Login() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 px-4 rounded-input bg-accent text-white text-sm font-medium hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all flex items-center justify-center space-x-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
+            className="w-full typography-btn-primary py-3 px-5 rounded-full flex items-center justify-center space-x-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -237,34 +237,34 @@ export default function Login() {
         </form>
 
         {/* Quick Demo Credentials Autofill Helper */}
-        <div className="pt-2 border-t border-border/70 space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-ink-muted">
-            <span className="flex items-center gap-1 font-mono uppercase tracking-wider">
+        <div className="pt-3 border-t border-border/70 space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-sans">
+            <span className="flex items-center gap-1 uppercase tracking-wider font-semibold">
               <Sparkles className="w-3 h-3 text-signal-mid" />
               Quick Demo Fill
             </span>
-            <span className="text-[10px] text-ink-muted/70">Password: demo123</span>
+            <span className="text-[10px] text-ink-muted/80">Default Password: demo123</span>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => handleDemoFill('Student')}
-              className="py-1.5 px-2 text-xs font-mono rounded-input bg-surface border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
+              className="py-1.5 px-2 text-xs font-sans rounded-full bg-white/70 dark:bg-white/5 border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
             >
               Student
             </button>
             <button
               type="button"
               onClick={() => handleDemoFill('Staff')}
-              className="py-1.5 px-2 text-xs font-mono rounded-input bg-surface border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
+              className="py-1.5 px-2 text-xs font-sans rounded-full bg-white/70 dark:bg-white/5 border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
             >
               Staff
             </button>
             <button
               type="button"
               onClick={() => handleDemoFill('Admin')}
-              className="py-1.5 px-2 text-xs font-mono rounded-input bg-surface border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
+              className="py-1.5 px-2 text-xs font-sans rounded-full bg-white/70 dark:bg-white/5 border border-border hover:border-accent text-ink hover:text-accent transition-colors text-center"
             >
               Admin
             </button>

@@ -15,8 +15,8 @@ export default function PriorityBadge({ score = 70, breakdown = null, showBreakd
     <div className="relative inline-block">
       <div 
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center space-x-1.5 font-mono cursor-pointer select-none rounded-input px-2 py-0.5 border border-border bg-surface ${
-          size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-base px-3 py-1 font-semibold' : 'text-xs'
+        className={`inline-flex items-center space-x-1.5 font-sans cursor-pointer select-none rounded-full px-3 py-0.5 border border-border bg-white/80 dark:bg-white/5 transition-colors hover:border-[#232C97] dark:hover:border-[#C4D9FF] ${
+          size === 'sm' ? 'text-xs' : size === 'lg' ? 'text-sm px-3.5 py-1 font-semibold' : 'text-xs'
         }`}
         title="Click to view deterministic factor breakdown"
       >
@@ -26,13 +26,13 @@ export default function PriorityBadge({ score = 70, breakdown = null, showBreakd
       </div>
 
       {(showBreakdown || isOpen) && breakdown && (
-        <div className="absolute z-30 top-full mt-1.5 left-0 w-56 p-3 bg-surface border border-border rounded-panel shadow-lg text-xs space-y-2 animate-fadeIn">
-          <div className="flex justify-between items-center pb-1 border-b border-border">
-            <span className="font-semibold text-ink font-heading">Deterministic Formula</span>
-            <span className={`font-mono font-bold ${signal.text}`}>{score}/100</span>
+        <div className="absolute z-30 top-full mt-2 left-0 w-60 p-4 glass-card shadow-xl text-xs space-y-2.5 animate-fadeIn">
+          <div className="flex justify-between items-center pb-2 border-b border-border/80">
+            <span className="font-serif font-bold text-sm text-ink">Deterministic Formula</span>
+            <span className={`font-sans font-bold ${signal.text}`}>{score}/100</span>
           </div>
           
-          <div className="space-y-1.5 font-mono text-[11px]">
+          <div className="space-y-1.5 font-sans text-xs">
             <div className="flex justify-between text-ink-muted">
               <span>Severity (35%):</span>
               <span className="font-medium text-ink">{breakdown.severity ?? 95}</span>
@@ -51,7 +51,7 @@ export default function PriorityBadge({ score = 70, breakdown = null, showBreakd
             </div>
           </div>
 
-          <div className="pt-1 text-[10px] text-ink-muted border-t border-border">
+          <div className="pt-2 text-[10px] text-ink-muted border-t border-border/80 font-sans">
             Calculated strictly by fixed weights (0.35S + 0.25F + 0.20I + 0.20A)
           </div>
         </div>

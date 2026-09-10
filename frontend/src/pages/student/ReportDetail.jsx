@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ReportAPI } from '../../services/api';
 import Timeline from '../../components/Timeline';
 import PriorityBadge from '../../components/PriorityBadge';
-import { ArrowLeft, MapPin, Building, ShieldCheck, Layers } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function ReportDetail() {
   const { id } = useParams();
@@ -27,7 +27,7 @@ export default function ReportDetail() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center text-ink-muted text-sm font-mono">
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center text-ink-muted text-sm font-sans">
         Loading incident details...
       </div>
     );
@@ -35,9 +35,9 @@ export default function ReportDetail() {
 
   if (!reportData || !reportData.report) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-center">
-        <p className="text-sm text-ink-muted">Incident report not found.</p>
-        <Link to="/student/my-reports" className="mt-3 inline-block text-xs text-accent hover:underline">
+      <div className="max-w-4xl mx-auto px-4 py-16 text-center glass-card">
+        <p className="text-sm font-sans text-ink-muted">Incident report not found.</p>
+        <Link to="/student/my-reports" className="mt-3 inline-block text-xs font-sans text-accent hover:underline">
           ← Back to My Reports
         </Link>
       </div>
@@ -47,26 +47,26 @@ export default function ReportDetail() {
   const { report, history, cluster } = reportData;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6 animate-fadeIn">
       
-      <Link to="/student/my-reports" className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink">
+      <Link to="/student/my-reports" className="inline-flex items-center gap-1.5 text-xs font-sans font-medium text-ink-muted hover:text-ink">
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>Back to My Reports</span>
       </Link>
 
-      <div className="bg-surface border border-border rounded-panel p-6 sm:p-8 space-y-6 shadow-xs">
+      <div className="glass-card p-6 sm:p-9 space-y-6">
         
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-accent bg-accent/10 px-2.5 py-0.5 rounded-input">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#DCE6F8] dark:border-white/10">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2.5">
+              <span className="text-xs font-sans font-bold text-[#232C97] dark:text-[#C4D9FF] bg-[#E8F9FF] dark:bg-white/10 border border-[#C4D9FF] px-3 py-1 rounded-full uppercase tracking-wider">
                 {report.category}
               </span>
-              <span className="text-xs font-mono text-ink-muted">
+              <span className="text-xs font-sans text-ink-muted">
                 Report #{report.id}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-heading font-bold text-ink mt-2">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#232C97] dark:text-[#EEF3FF] mt-1">
               {report.description}
             </h1>
           </div>
@@ -75,8 +75,8 @@ export default function ReportDetail() {
         </div>
 
         {/* Timeline */}
-        <div className="bg-bg/60 p-5 rounded-panel border border-border">
-          <div className="text-xs font-semibold text-ink font-heading mb-2">
+        <div className="bg-white/70 dark:bg-white/5 p-6 rounded-2xl border border-border">
+          <div className="font-serif text-lg font-bold text-ink mb-3">
             Status Lifecycle
           </div>
           <Timeline
@@ -87,25 +87,25 @@ export default function ReportDetail() {
         </div>
 
         {/* Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-          <div className="p-3.5 bg-bg rounded-panel border border-border space-y-1">
-            <span className="text-ink-muted text-[10px]">Location Node</span>
-            <div className="text-sm font-semibold text-ink">{report.location}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
+          <div className="p-4 bg-white/70 dark:bg-white/5 rounded-xl border border-border space-y-1">
+            <span className="text-ink-muted text-[11px]">Location Node</span>
+            <div className="text-base font-serif font-bold text-ink">{report.location}</div>
           </div>
 
-          <div className="p-3.5 bg-bg rounded-panel border border-border space-y-1">
-            <span className="text-ink-muted text-[10px]">Assigned Department</span>
-            <div className="text-sm font-semibold text-ink">{report.department_id}</div>
+          <div className="p-4 bg-white/70 dark:bg-white/5 rounded-xl border border-border space-y-1">
+            <span className="text-ink-muted text-[11px]">Assigned Department</span>
+            <div className="text-base font-serif font-bold text-ink">{report.department_id}</div>
           </div>
         </div>
 
         {/* AI Interpretation */}
         {report.ai_summary && (
-          <div className="p-4 bg-bg rounded-panel border border-border space-y-1.5">
-            <span className="text-xs font-mono font-semibold text-accent block">
-              AI Incident Interpretation:
+          <div className="p-5 bg-[#E8F9FF]/40 dark:bg-white/5 rounded-2xl border border-[#C4D9FF]/50 space-y-2">
+            <span className="text-xs font-sans font-semibold text-[#232C97] dark:text-[#C4D9FF] uppercase tracking-wider block">
+              AI Incident Interpretation
             </span>
-            <p className="text-xs text-ink leading-relaxed font-sans">
+            <p className="text-sm text-ink leading-relaxed font-sans">
               {report.ai_summary}
             </p>
           </div>
@@ -113,16 +113,16 @@ export default function ReportDetail() {
 
         {/* Linked Cluster */}
         {cluster && (
-          <div className="p-4 rounded-panel border border-accent/30 bg-accent/5 space-y-2">
+          <div className="p-5 rounded-2xl border border-[#C4D9FF] dark:border-[#C4D9FF]/40 bg-[#E8F9FF]/50 dark:bg-[#C5BAFF]/[0.06] space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-accent font-heading">
+              <span className="font-bold text-[#232C97] dark:text-[#C4D9FF] font-sans uppercase tracking-wider">
                 Associated Recurring Issue Cluster
               </span>
-              <span className="font-mono text-accent font-semibold">
+              <span className="font-sans text-[#232C97] dark:text-[#C4D9FF] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-white/10 border border-[#C4D9FF]">
                 {cluster.report_count} Related Reports
               </span>
             </div>
-            <div className="text-sm font-heading font-bold text-ink">
+            <div className="font-serif text-xl font-bold text-ink">
               {cluster.title}
             </div>
           </div>

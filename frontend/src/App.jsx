@@ -51,12 +51,39 @@ function NotificationBanner() {
 
 function MainLayout({ children }) {
   return (
-    <div className="min-h-screen bg-bg text-ink flex flex-col selection:bg-accent/20">
-      <Navbar />
-      <main className="flex-1 pb-16">
-        {children}
-      </main>
-      <NotificationBanner />
+    <div className="min-h-screen text-[#0F172A] flex flex-col relative overflow-x-clip">
+      {/* Subtle Ambient Color Refraction Pools for Frosted Glass Depth */}
+      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        {/* Soft Ice-Blue Pool top-right */}
+        <div 
+          className="absolute -top-[10%] right-[5%] w-[600px] h-[600px] rounded-full opacity-60"
+          style={{
+            background: 'radial-gradient(circle, rgba(219, 234, 254, 0.7) 0%, rgba(219, 234, 254, 0) 70%)'
+          }}
+        />
+        {/* Soft Lavender Pool top-left */}
+        <div 
+          className="absolute top-[20%] -left-[10%] w-[650px] h-[650px] rounded-full opacity-50"
+          style={{
+            background: 'radial-gradient(circle, rgba(224, 231, 255, 0.6) 0%, rgba(224, 231, 255, 0) 70%)'
+          }}
+        />
+        {/* Soft Sky Pool bottom-right */}
+        <div 
+          className="absolute bottom-[5%] right-[10%] w-[550px] h-[550px] rounded-full opacity-45"
+          style={{
+            background: 'radial-gradient(circle, rgba(224, 242, 254, 0.6) 0%, rgba(224, 242, 254, 0) 70%)'
+          }}
+        />
+      </div>
+
+      <div className="relative z-10 flex flex-col min-h-screen">
+        <Navbar />
+        <main className="flex-1 pb-16 pt-2 sm:pt-4">
+          {children}
+        </main>
+        <NotificationBanner />
+      </div>
     </div>
   );
 }
