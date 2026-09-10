@@ -43,7 +43,7 @@
       "location": "Block B",
       "image_url": null,
       "severity": 70,
-      "department_id": "Maintenance",
+      "department_id": "IT",
       "user_name": "isaac",
       "is_anonymous": false,
       "ai_summary": "Plumbing issue detected in Block B: drinking water not come at it block",
@@ -1585,7 +1585,7 @@
         0,
         0
       ],
-      "cluster_id": "c-d860a97d",
+      "cluster_id": "c-wifi-block-c",
       "priority_score": 51
     },
     {
@@ -3139,7 +3139,7 @@
         0,
         0
       ],
-      "cluster_id": "c-9b78ed3f",
+      "cluster_id": "c-wifi-block-c",
       "priority_score": 51
     },
     {
@@ -3151,7 +3151,7 @@
       "location": "Main Block",
       "image_url": null,
       "severity": 60,
-      "department_id": "Academic Office",
+      "department_id": "Maintenance",
       "user_name": "Anonymous Student",
       "is_anonymous": true,
       "ai_summary": "Academic infrastructure issue reported in Main Block.",
@@ -4693,7 +4693,7 @@
         0,
         0
       ],
-      "cluster_id": "c-5ad49d66",
+      "cluster_id": "c-water-hostel-b",
       "priority_score": 48
     },
     {
@@ -6446,94 +6446,25 @@
   ],
   "clusters": [
     {
-      "id": "c-d860a97d",
-      "title": "Block B Water Supply Breakdown",
-      "category": "Plumbing",
-      "location": "Block B",
-      "report_count": 1,
-      "priority_score": 51,
-      "priorityBreakdown": {
-        "priorityScore": 51,
-        "severity": 70,
-        "frequency": 40,
-        "impact": 45,
-        "age": 40
-      },
-      "status": "Reported",
-      "department_id": "Maintenance",
-      "previous_incidents_count": 0,
-      "impact_votes": 1,
-      "matching_confidence": 1,
-      "operational_notes": "Cluster created from initial report by isaac.",
-      "created_at": "2026-09-10T14:14:44.065Z",
-      "updated_at": "2026-09-10T14:14:44.065Z"
-    },
-    {
-      "id": "c-9b78ed3f",
-      "title": "Block C Internet & Network Issue",
-      "category": "Internet & Network",
-      "location": "Block C",
-      "report_count": 1,
-      "priority_score": 51,
-      "priorityBreakdown": {
-        "priorityScore": 51,
-        "severity": 70,
-        "frequency": 40,
-        "impact": 45,
-        "age": 40
-      },
-      "status": "Reported",
-      "department_id": "IT",
-      "previous_incidents_count": 0,
-      "impact_votes": 1,
-      "matching_confidence": 1,
-      "operational_notes": "Cluster created from initial report by isaac.",
-      "created_at": "2026-09-10T14:12:24.923Z",
-      "updated_at": "2026-09-10T14:12:24.923Z"
-    },
-    {
-      "id": "c-5ad49d66",
-      "title": "Main Block Classroom Facility Defect",
-      "category": "Academic",
-      "location": "Main Block",
-      "report_count": 1,
-      "priority_score": 48,
-      "priorityBreakdown": {
-        "priorityScore": 48,
-        "severity": 60,
-        "frequency": 40,
-        "impact": 45,
-        "age": 40
-      },
-      "status": "Reported",
-      "department_id": "Academic Office",
-      "previous_incidents_count": 0,
-      "impact_votes": 1,
-      "matching_confidence": 1,
-      "operational_notes": "Cluster created from initial report by Anonymous Student.",
-      "created_at": "2026-09-10T13:03:21.614Z",
-      "updated_at": "2026-09-10T13:03:21.614Z"
-    },
-    {
       "id": "c-wifi-block-c",
       "title": "Block C Wi-Fi Outage",
       "category": "Wi-Fi",
       "location": "Block C",
-      "report_count": 6,
+      "report_count": 8,
       "priority_score": 91,
       "priorityBreakdown": {
         "priorityScore": 91,
-        "severity": 95,
-        "frequency": 90,
+        "severity": 92,
+        "frequency": 94,
         "impact": 88,
         "age": 92
       },
       "status": "In Progress",
       "department_id": "IT",
       "previous_incidents_count": 3,
-      "impact_votes": 14,
+      "impact_votes": 18,
       "matching_confidence": 0.91,
-      "operational_notes": "Recurring AP gateway failure on 2nd Floor Cisco switch. IT team dispatched spare access points.",
+      "operational_notes": "Recurring AP gateway failure on 2nd Floor Cisco switch. IT team dispatched spare access points. (Merged with cluster c-d860a97d by Praveen D (Lead Admin)) (Merged with cluster c-9b78ed3f by Praveen D (Lead Admin))",
       "created_at": "2026-09-08T08:27:41.052Z",
       "updated_at": "2026-09-10T08:27:41.052Z"
     },
@@ -6542,21 +6473,21 @@
       "title": "Hostel B Water Supply Breakdown",
       "category": "Plumbing",
       "location": "Hostel B",
-      "report_count": 3,
-      "priority_score": 83,
+      "report_count": 4,
+      "priority_score": 85,
       "priorityBreakdown": {
-        "priorityScore": 83,
-        "severity": 90,
-        "frequency": 72,
+        "priorityScore": 85,
+        "severity": 92,
+        "frequency": 80,
         "impact": 88,
         "age": 80
       },
       "status": "In Progress",
       "department_id": "Maintenance",
       "previous_incidents_count": 1,
-      "impact_votes": 11,
+      "impact_votes": 13,
       "matching_confidence": 0.92,
-      "operational_notes": "Main inlet pump valve stuck. Plumber assigned for overhead tank regulator replacement.",
+      "operational_notes": "Main inlet pump valve stuck. Plumber assigned for overhead tank regulator replacement. (Merged with cluster c-5ad49d66 by Praveen D (Lead Admin))",
       "created_at": "2026-09-09T12:24:24.429Z",
       "updated_at": "2026-09-10T12:24:24.429Z"
     },
