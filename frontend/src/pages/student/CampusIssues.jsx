@@ -4,6 +4,20 @@ import { ClusterAPI } from '../../services/api';
 import PriorityBadge from '../../components/PriorityBadge';
 import { ThumbsUp, MapPin, Building, Layers, Sparkles } from 'lucide-react';
 
+const getCategoryThumbnail = (category = '') => {
+  const cat = (category || '').toLowerCase();
+  if (cat.includes('wifi') || cat.includes('wi-fi') || cat.includes('net') || cat.includes('it')) {
+    return 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=600&q=80';
+  }
+  if (cat.includes('water') || cat.includes('plumb') || cat.includes('washroom') || cat.includes('restroom')) {
+    return 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=600&q=80';
+  }
+  if (cat.includes('electric') || cat.includes('power') || cat.includes('circuit') || cat.includes('light')) {
+    return 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=600&q=80';
+};
+
 export default function CampusIssues() {
   const { clusters, refreshData, notify } = useApp();
 
@@ -40,21 +54,35 @@ export default function CampusIssues() {
           return (
             <div
               key={cluster.id}
-              className="glass-card p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:-translate-y-1 transition-all"
+              className="glass-card overflow-hidden flex flex-col justify-between hover:-translate-y-1 transition-all text-left group shadow-sm hover:shadow-md"
             >
-              <div className="space-y-3.5">
-                
-                {/* Category & Status */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#1E2A78] bg-blue-50 border border-blue-200 px-3 py-0.5 rounded-full uppercase tracking-wider">
+              {/* Photo Header */}
+              <div className="h-40 relative overflow-hidden">
+                <img
+                  src={getCategoryThumbnail(cluster.category)}
+                  alt=""
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                <div className="absolute top-3 left-3">
+                  <span className="text-xs font-bold text-white bg-black/40 backdrop-blur-md border border-white/20 px-3 py-0.5 rounded-full uppercase tracking-wider">
                     {cluster.category}
                   </span>
+                </div>
+                <div className="absolute bottom-2.5 left-3 text-white text-xs font-semibold">
+                  📍 {cluster.location}
+                </div>
+                <div className="absolute top-3 right-3">
                   <PriorityBadge
                     score={cluster.priority_score || 85}
                     breakdown={cluster.priorityBreakdown}
                     size="sm"
                   />
                 </div>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-3.5 flex-1 flex flex-col justify-between">
+                <div className="space-y-2">
 
                 {/* Title */}
                 <h2 className="font-heading text-xl font-bold text-[#0F172A] tracking-tight leading-snug">
@@ -86,22 +114,23 @@ export default function CampusIssues() {
 
               </div>
 
-              {/* Action Button: "I have this problem too" */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">
-                  Impact votes: <strong className="text-slate-900 font-bold">{cluster.impact_votes || 1}</strong>
-                </span>
+                {/* Action Button: "I have this problem too" */}
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs text-slate-500">
+                    Impact votes: <strong className="text-slate-900 font-bold">{cluster.impact_votes || 1}</strong>
+                  </span>
 
-                <button
-                  type="button"
-                  onClick={() => handleUpvote(cluster.id)}
-                  className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 hover:border-[#1E2A78] hover:bg-[#1E2A78] hover:text-white flex items-center space-x-1.5 transition-all shadow-2xs text-[#1E2A78] cursor-pointer"
-                >
-                  <ThumbsUp className="w-3.5 h-3.5" />
-                  <span>I have this too</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => handleUpvote(cluster.id)}
+                    className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 hover:border-[#1E2A78] hover:bg-[#1E2A78] hover:text-white flex items-center space-x-1.5 transition-all shadow-2xs text-[#1E2A78] cursor-pointer"
+                  >
+                    <ThumbsUp className="w-3.5 h-3.5" />
+                    <span>I have this too</span>
+                  </button>
+                </div>
+
               </div>
-
             </div>
           );
         })}

@@ -174,38 +174,101 @@ export default function StudentHome() {
         </p>
       </div>
 
-      {/* Hero Demo Scenario Quick Presets */}
-      <div className="glass-card p-5 space-y-3">
+      {/* Campus Location & Incident Quick Presets with Real Campus Photography */}
+      <div className="glass-card p-5 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            Quick Incident Presets:
-          </span>
-          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full badge-ice">
-            One-Click Test
+          <div className="space-y-0.5 text-left">
+            <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              Campus Problem Scenarios (One-Click Test)
+            </span>
+            <p className="text-[11px] text-slate-500">Select a real campus scenario to auto-populate description, location, and test AI clustering.</p>
+          </div>
+          <span className="hidden sm:inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full badge-ice">
+            Fast Preview
           </span>
         </div>
-        <div className="flex flex-wrap gap-2">
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Preset 1: Block C Wi-Fi */}
           <button
             type="button"
-            onClick={() => setDemoReportText("C Block WiFi isn't working again on 3rd floor", "Block C")}
-            className="text-xs font-medium bg-white/70 hover:bg-white/95 border border-white/90 hover:border-blue-300 px-3.5 py-2 rounded-full text-slate-800 transition-all text-left shadow-2xs backdrop-blur-md cursor-pointer"
+            onClick={() => setDemoReportText("C Block WiFi isn't working again on 3rd floor, no signal since 9 AM", "Block C")}
+            className="group relative overflow-hidden rounded-2xl border border-slate-200 hover:border-[#1E2A78]/50 transition-all text-left bg-white/80 hover:bg-white shadow-2xs hover:shadow-md cursor-pointer flex flex-col"
           >
-            ⭐ "C Block WiFi isn't working again" <span className="text-slate-400 font-normal">(Wi-Fi Cluster)</span>
+            <div className="h-24 relative overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=400&q=80"
+                alt="Block C Computer Science Wing"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+              <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur-xs">
+                Block C • IT Hub
+              </span>
+            </div>
+            <div className="p-3 space-y-1">
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#1E2A78] transition-colors leading-tight">
+                C Block Wi-Fi Disruption
+              </p>
+              <p className="text-[11px] text-slate-500 line-clamp-2">
+                "C Block WiFi isn't working again on 3rd floor..."
+              </p>
+            </div>
           </button>
+
+          {/* Preset 2: Hostel B Water */}
           <button
             type="button"
-            onClick={() => setDemoReportText("Hostel B 3rd floor washroom water pressure dropped", "Hostel B")}
-            className="text-xs font-medium bg-white/70 hover:bg-white/95 border border-white/90 hover:border-blue-300 px-3.5 py-2 rounded-full text-slate-800 transition-all shadow-2xs backdrop-blur-md cursor-pointer"
+            onClick={() => setDemoReportText("Hostel B 3rd floor washroom water pressure dropped, taps running dry", "Hostel B")}
+            className="group relative overflow-hidden rounded-2xl border border-slate-200 hover:border-[#1E2A78]/50 transition-all text-left bg-white/80 hover:bg-white shadow-2xs hover:shadow-md cursor-pointer flex flex-col"
           >
-            "Hostel B water pressure dropped"
+            <div className="h-24 relative overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=400&q=80"
+                alt="Hostel B Student Residence"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+              <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur-xs">
+                Hostel B • Residence
+              </span>
+            </div>
+            <div className="p-3 space-y-1">
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#1E2A78] transition-colors leading-tight">
+                Hostel B Water Pressure
+              </p>
+              <p className="text-[11px] text-slate-500 line-clamp-2">
+                "Washroom water pressure dropped, taps dry..."
+              </p>
+            </div>
           </button>
+
+          {/* Preset 3: Main Block Circuit */}
           <button
             type="button"
-            onClick={() => setDemoReportText("Main Block 1st floor circuit breaker sparking", "Main Block")}
-            className="text-xs font-medium bg-white/70 hover:bg-white/95 border border-white/90 hover:border-blue-300 px-3.5 py-2 rounded-full text-slate-800 transition-all shadow-2xs backdrop-blur-md cursor-pointer"
+            onClick={() => setDemoReportText("Main Block 1st floor circuit breaker sparking near Room 104", "Main Block")}
+            className="group relative overflow-hidden rounded-2xl border border-slate-200 hover:border-[#1E2A78]/50 transition-all text-left bg-white/80 hover:bg-white shadow-2xs hover:shadow-md cursor-pointer flex flex-col"
           >
-            "Main Block breaker sparking"
+            <div className="h-24 relative overflow-hidden">
+              <img
+                src="https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&w=400&q=80"
+                alt="Main Academic Block"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-transparent to-transparent" />
+              <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white px-2 py-0.5 rounded-md bg-slate-900/70 backdrop-blur-xs">
+                Main Block • Electrical
+              </span>
+            </div>
+            <div className="p-3 space-y-1">
+              <p className="text-xs font-bold text-slate-900 group-hover:text-[#1E2A78] transition-colors leading-tight">
+                Main Block Circuit Spark
+              </p>
+              <p className="text-[11px] text-slate-500 line-clamp-2">
+                "1st floor circuit breaker sparking near Room 104..."
+              </p>
+            </div>
           </button>
         </div>
       </div>
@@ -259,30 +322,73 @@ export default function StudentHome() {
             </select>
           </div>
 
-          {/* Photo Upload */}
+          {/* Photo Upload with Sample Stock Evidence */}
           <div className="space-y-2">
             <label className="block font-heading text-base font-bold text-[#0F172A]">
               Photo Upload (Optional)
             </label>
-            <div className="flex items-center space-x-3">
-              <label className="cursor-pointer flex items-center space-x-2 px-4 py-2.5 bg-white/80 border border-white/90 rounded-xl hover:bg-white text-xs text-slate-800 font-semibold transition-colors shadow-2xs backdrop-blur-md">
-                <Camera className="w-4 h-4 text-slate-500" />
-                <span>{selectedImage ? 'Photo Attached ✓' : 'Select Image'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleImageChange}
-                  className="hidden"
-                />
-              </label>
-              {selectedImage && (
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="cursor-pointer flex items-center space-x-2 px-3.5 py-2 bg-white/80 border border-slate-200 hover:border-[#1E2A78]/40 rounded-xl hover:bg-white text-xs text-slate-800 font-semibold transition-colors shadow-2xs backdrop-blur-md">
+                  <Camera className="w-4 h-4 text-slate-500" />
+                  <span>{selectedImage ? 'Change Photo' : 'Upload Custom Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    className="hidden"
+                  />
+                </label>
+
+                {/* Quick Sample Real Campus Incident Photos */}
                 <button
                   type="button"
-                  onClick={() => setSelectedImage(null)}
-                  className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=500&q=80")}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
+                  title="Attach sample Wi-Fi hardware photo"
                 >
-                  Remove
+                  📡 Sample Wi-Fi
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=500&q=80")}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
+                  title="Attach sample plumbing photo"
+                >
+                  💧 Sample Plumbing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=80")}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
+                  title="Attach sample breaker photo"
+                >
+                  ⚡ Sample Breaker
+                </button>
+              </div>
+
+              {/* Photo Attachment Preview Card */}
+              {selectedImage && (
+                <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between animate-fadeIn">
+                  <div className="flex items-center space-x-3">
+                    <img
+                      src={selectedImage}
+                      alt="Incident Evidence Preview"
+                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs"
+                    />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900">Incident Photo Attached ✓</p>
+                      <p className="text-[10px] text-slate-500">Will be analyzed by visual triage models</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedImage(null)}
+                    className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline px-2 py-1 cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
               )}
             </div>
           </div>

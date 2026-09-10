@@ -97,7 +97,12 @@ export default function Navbar() {
 
         {/* Brand Logo: Clean Modern Typography with the new WorkFolio Logo Mark */}
         <div className="flex items-center space-x-3">
-          <Link to={getBrandHome()} className="flex items-center space-x-2.5 group">
+          <Link 
+            to="/" 
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center space-x-2.5 group cursor-pointer" 
+            title="WorkFolio Home"
+          >
             <img
               src="/logo.png"
               alt="WorkFolio Logo"

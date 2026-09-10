@@ -4,6 +4,7 @@ import { AppProvider, useApp } from './context/AppContext';
 
 // Layout & Components
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 // Public & Auth Pages
@@ -79,9 +80,10 @@ function MainLayout({ children }) {
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <Navbar />
-        <main className="flex-1 pb-16 pt-2 sm:pt-4">
+        <main className="flex-1 pb-10 pt-2 sm:pt-4">
           {children}
         </main>
+        <Footer />
         <NotificationBanner />
       </div>
     </div>

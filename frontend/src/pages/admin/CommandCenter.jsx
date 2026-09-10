@@ -4,6 +4,20 @@ import { useApp } from '../../context/AppContext';
 import PriorityBadge from '../../components/PriorityBadge';
 import { Radio, AlertTriangle, Clock, Layers, ArrowRight } from 'lucide-react';
 
+const getCategoryThumbnail = (category = '') => {
+  const cat = (category || '').toLowerCase();
+  if (cat.includes('wifi') || cat.includes('wi-fi') || cat.includes('net') || cat.includes('it')) {
+    return 'https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=160&h=160&q=80';
+  }
+  if (cat.includes('water') || cat.includes('plumb') || cat.includes('washroom') || cat.includes('restroom')) {
+    return 'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=160&h=160&q=80';
+  }
+  if (cat.includes('electric') || cat.includes('power') || cat.includes('circuit') || cat.includes('light')) {
+    return 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=160&h=160&q=80';
+  }
+  return 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=160&h=160&q=80';
+};
+
 export default function CommandCenter() {
   const { clusters, reports } = useApp();
   const [selectedClusterId, setSelectedClusterId] = useState(null);
@@ -28,18 +42,28 @@ export default function CommandCenter() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 animate-fadeIn">
       
-      {/* Control Room Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-        <div>
-          <div className="flex items-center space-x-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#1E2A78]">
-              Live Campus Infrastructure Intelligence
-            </span>
+      {/* Control Room Header with Director Persona */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-6">
+        <div className="flex items-center space-x-4">
+          <img
+            src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=80"
+            alt="Dr. K. Praveen Operations Director"
+            className="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0"
+          />
+          <div className="space-y-1 text-left">
+            <div className="flex items-center space-x-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#1E2A78]">
+                Institutional Command & Surveillance
+              </span>
+            </div>
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
+              Infrastructure Command Center
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Campus operations oversight for <strong className="text-slate-800">Dr. K. Praveen</strong> (Chief Operations Officer).
+            </p>
           </div>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0F172A] mt-1">
-            Infrastructure Command Center
-          </h1>
         </div>
 
         <div className="flex items-center space-x-2 text-xs text-slate-500">
@@ -100,31 +124,38 @@ export default function CommandCenter() {
                 <div
                   key={cluster.id}
                   onClick={() => setSelectedClusterId(cluster.id)}
-                  className={`p-5 rounded-2xl border transition-all cursor-pointer ${
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 text-left ${
                     isSelected
                       ? 'bg-white/95 border-[#1E2A78] ring-2 ring-[#1E2A78]/15 shadow-sm backdrop-blur-md'
                       : 'glass-card hover:border-slate-300'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-400">
-                        {idx + 1}.
-                      </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full badge-ice">
-                        {cluster.category}
-                      </span>
+                  <img
+                    src={getCategoryThumbnail(cluster.category)}
+                    alt=""
+                    className="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 mt-0.5 shadow-2xs"
+                  />
+                  <div className="space-y-1.5 flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <span className="text-xs font-bold text-slate-400">
+                          {idx + 1}.
+                        </span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full badge-ice truncate">
+                          {cluster.category}
+                        </span>
+                      </div>
+                      <PriorityBadge score={cluster.priority_score || 85} size="sm" />
                     </div>
-                    <PriorityBadge score={cluster.priority_score || 85} size="sm" />
-                  </div>
 
-                  <h3 className="font-heading font-bold text-base text-[#0F172A] leading-snug">
-                    {cluster.title}
-                  </h3>
+                    <h3 className="font-heading font-bold text-sm text-[#0F172A] leading-snug line-clamp-2">
+                      {cluster.title}
+                    </h3>
 
-                  <div className="mt-3 flex items-center justify-between text-xs text-slate-500 pt-2.5 border-t border-slate-100">
-                    <span>{cluster.location} • {cluster.department_id}</span>
-                    <span className="font-bold text-[#1E2A78]">{cluster.report_count} reports</span>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-slate-100">
+                      <span className="truncate">{cluster.location}</span>
+                      <span className="font-bold text-[#1E2A78] shrink-0">{cluster.report_count} reports</span>
+                    </div>
                   </div>
                 </div>
               );
@@ -135,8 +166,31 @@ export default function CommandCenter() {
         {/* Selected Cluster Deep-Dive & Deterministic Factor Inspection (7 cols) */}
         <div className="lg:col-span-7">
           {activeCluster ? (
-            <div className="glass-card p-6 sm:p-8 space-y-6">
+            <div className="glass-card p-6 sm:p-8 space-y-6 text-left">
               
+              {/* Active Cluster Visual Banner */}
+              <div className="h-36 relative overflow-hidden rounded-2xl">
+                <img
+                  src={getCategoryThumbnail(activeCluster.category)}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md border border-white/30">
+                      📍 {activeCluster.location}
+                    </span>
+                    <span className="text-xs text-slate-200">
+                      Dept: {activeCluster.department_id}
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
+                    Priority Score: {activeCluster.priority_score}/100
+                  </span>
+                </div>
+              </div>
+
               {/* Cluster Title Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100">
                 <div className="space-y-1">
@@ -232,11 +286,18 @@ export default function CommandCenter() {
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                   {clusterAttachedReports.map((rep) => (
                     <div key={rep.id} className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs flex items-center justify-between">
-                      <div className="truncate mr-2">
-                        <span className="font-semibold text-slate-800">"{rep.description}"</span>
-                        <span className="text-[11px] text-slate-400 block mt-0.5">
-                          {rep.user_name} • {new Date(rep.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
+                      <div className="flex items-center space-x-2.5 truncate mr-2">
+                        <img
+                          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=60&h=60&q=80"
+                          alt=""
+                          className="w-6 h-6 rounded-full object-cover border border-slate-200 shrink-0"
+                        />
+                        <div className="truncate">
+                          <span className="font-semibold text-slate-800">"{rep.description}"</span>
+                          <span className="text-[11px] text-slate-400 block mt-0.5">
+                            {rep.user_name} • {new Date(rep.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
                       </div>
                       <span className="text-[10px] px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium text-slate-700 whitespace-nowrap">
                         ● {rep.status}
