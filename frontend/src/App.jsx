@@ -26,7 +26,6 @@ import StaffReports from './pages/staff/StaffReports';
 
 // Admin Pages
 import CommandCenter from './pages/admin/CommandCenter';
-import IssueClusters from './pages/admin/IssueClusters';
 import CampusMap from './pages/admin/CampusMap';
 import Departments from './pages/admin/Departments';
 import RawReports from './pages/admin/RawReports';
@@ -150,11 +149,7 @@ export default function App() {
               </ProtectedRoute>
             } />
             <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
-            <Route path="/admin/clusters" element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <IssueClusters />
-              </ProtectedRoute>
-            } />
+            <Route path="/admin/clusters" element={<Navigate to="/admin" replace />} />
             <Route path="/admin/map" element={
               <ProtectedRoute allowedRoles={['admin']}>
                 <CampusMap />

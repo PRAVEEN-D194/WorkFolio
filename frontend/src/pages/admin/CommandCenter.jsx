@@ -111,9 +111,9 @@ export default function CommandCenter() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Priority Queue (Ranked Deterministically)
             </span>
-            <Link to="/admin/clusters" className="text-xs text-[#1E2A78] hover:underline font-semibold">
-              View all clusters →
-            </Link>
+            <span className="text-xs text-slate-500 font-medium">
+              {clusterList.length} Active Hotspots
+            </span>
           </div>
 
           <div className="space-y-3 max-h-[640px] overflow-y-auto pr-1">
@@ -317,10 +317,10 @@ export default function CommandCenter() {
                 </Link>
 
                 <Link
-                  to="/admin/clusters"
+                  to="/admin/reports"
                   className="typography-btn-primary px-5 py-2 rounded-full text-xs"
                 >
-                  Manage Clusters Log
+                  View Reports Registry
                 </Link>
               </div>
 

@@ -498,32 +498,42 @@ class DataStore {
     return report;
   }
 
-  attachReportToCluster(reportId, clusterId, matchingConfidence = 0.95) {
-    const report = this.reports.find(r => r.id === reportId);
+  attachReportToCluster(reportOrId, clusterId, matchingConfidence = 0.95) {
+    const reportId = typeof reportOrId === 'string' ? reportOrId : reportOrId?.id;
+    let report = this.reports.find(r => r.id === reportId);
+    if (!report && typeof reportOrId === 'object' && reportOrId !== null) {
+      report = reportOrId;
+      this.reports.push(report);
+    }
     const cluster = this.clusters.find(c => c.id === clusterId);
-    if (!report || !cluster) return null;
+    if (!cluster) return null;
 
-    report.cluster_id = clusterId;
-    report.department_id = cluster.department_id;
+    if (report) {
+      report.cluster_id = clusterId;
+      report.department_id = cluster.department_id;
+    }
     
     // Update cluster metrics
     const attached = this.reports.filter(r => r.cluster_id === clusterId);
-    cluster.report_count = attached.length;
+    cluster.report_count = Math.max((cluster.report_count || 0) + 1, attached.length);
     cluster.updated_at = new Date().toISOString();
     cluster.matching_confidence = matchingConfidence;
+    cluster.impact_votes = (cluster.impact_votes || 1) + 1;
 
     // Recalculate deterministic priority score
     const newPriority = calculatePriorityScore({
-      severity: report.severity || 95,
+      severity: report?.severity || 90,
       reportCount: cluster.report_count,
-      impactVotes: cluster.impact_votes || 1,
+      impactVotes: cluster.impact_votes,
       createdAt: cluster.created_at,
       previousIncidents: cluster.previous_incidents_count || 0
     });
 
     cluster.priority_score = newPriority.priorityScore;
     cluster.priorityBreakdown = newPriority;
-    report.priority_score = newPriority.priorityScore;
+    if (report) {
+      report.priority_score = newPriority.priorityScore;
+    }
 
     this.save();
     return { report, cluster };

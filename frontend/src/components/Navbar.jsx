@@ -54,7 +54,6 @@ export default function Navbar() {
   const adminLinks = [
     { label: 'Command Center', path: '/admin' },
     { label: 'Reports', path: '/admin/reports' },
-    { label: 'Clusters', path: '/admin/clusters' },
     { label: 'Campus Map', path: '/admin/map' },
     { label: 'Departments', path: '/admin/departments' },
     { label: 'Analytics', path: '/admin/analytics' }

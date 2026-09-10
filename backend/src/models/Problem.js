@@ -212,6 +212,15 @@ const problemSchema = new mongoose.Schema(
     resolvedAt: {
       type: Date,
       default: null
+    },
+    cluster_id: {
+      type: String,
+      default: null,
+      index: true
+    },
+    clusterTitle: {
+      type: String,
+      default: ''
     }
   },
   {
