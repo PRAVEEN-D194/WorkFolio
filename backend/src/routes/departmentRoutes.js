@@ -1,10 +1,19 @@
 import { Router } from 'express';
-import { getDepartments } from '../controllers/departmentController.js';
-import { authenticateUser, requireRole } from '../middleware/authMiddleware.js';
+import {
+  getDepartments,
+  createDepartment,
+  updateDepartment
+} from '../controllers/departmentController.js';
+import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
-// Staff and Admin can view institutional departments & SLA stats
-router.get('/', authenticateUser, requireRole('staff', 'admin'), getDepartments);
+// Public / Authenticated read access
+router.get('/', optionalAuth, getDepartments);
+
+// Admin-only management
+router.post('/', authenticateUser, requireRole('admin'), createDepartment);
+router.put('/:id', authenticateUser, requireRole('admin'), updateDepartment);
 
 export default router;

@@ -1,0 +1,676 @@
+import mongoose from 'mongoose';
+import Problem, { PROBLEM_STATUSES, PROBLEM_CATEGORIES, PROBLEM_SEVERITIES, PROBLEM_PRIORITIES } from '../models/Problem.js';
+import Department from '../models/Department.js';
+import User from '../models/User.js';
+import ProblemUpdate from '../models/ProblemUpdate.js';
+import { analyzeProblemAI, CATEGORY_DEPARTMENT_MAP } from '../services/aiService.js';
+import {
+  notifyProblemSubmitted,
+  notifyProblemAssigned,
+  notifyStatusChanged
+} from '../services/notificationService.js';
+
+/**
+ * Preview AI Analysis before final submission
+ * POST /api/problems/analyze
+ */
+export const previewAnalysis = async (req, res, next) => {
+  try {
+    const { title = '', description, location = '' } = req.body;
+
+    if (!description || !description.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Problem description is required for analysis.'
+      });
+    }
+
+    const aiResult = await analyzeProblemAI(title, description, location);
+    
+    // Find matching department in DB if available
+    let department = null;
+    if (aiResult.recommendedDepartment) {
+      department = await Department.findOne({
+        name: { $regex: new RegExp(`^${aiResult.recommendedDepartment}$`, 'i') }
+      });
+    }
+
+    return res.json({
+      success: true,
+      data: {
+        category: aiResult.category,
+        severity: aiResult.severity,
+        priority: aiResult.priority,
+        recommendedDepartment: aiResult.recommendedDepartment,
+        departmentId: department ? department._id : null,
+        summary: aiResult.summary,
+        extractedKeywords: aiResult.extractedKeywords,
+        confidence: aiResult.confidence
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Submit / Create a new Problem
+ * POST /api/problems
+ */
+export const createProblem = async (req, res, next) => {
+  try {
+    const {
+      title,
+      description,
+      category,
+      severity,
+      priority,
+      location = {},
+      images = [],
+      imageBase64
+    } = req.body;
+
+    // 1. Basic validation
+    if (!description || !description.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a detailed problem description.'
+      });
+    }
+
+    const problemTitle = (title && title.trim()) || description.trim().slice(0, 60) + (description.length > 60 ? '...' : '');
+
+    // 2. Execute AI Analysis Pipeline
+    const aiResult = await analyzeProblemAI(problemTitle, description, location, imageBase64);
+
+    // 3. Determine final values (use user-specified if valid, otherwise AI inference)
+    const finalCategory = category && PROBLEM_CATEGORIES.includes(category) ? category : aiResult.category;
+    const finalSeverity = severity && PROBLEM_SEVERITIES.includes(severity) ? severity : aiResult.severity;
+    const finalPriority = priority && PROBLEM_PRIORITIES.includes(priority) ? priority : aiResult.priority;
+
+    // 4. Auto-assign Department based on AI analysis / category mapping
+    const targetDeptName = aiResult.recommendedDepartment || CATEGORY_DEPARTMENT_MAP[finalCategory] || 'Maintenance';
+    let assignedDepartment = await Department.findOne({
+      $or: [
+        { name: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } },
+        { code: { $regex: new RegExp(`^${targetDeptName}$`, 'i') } }
+      ]
+    });
+
+    // 5. Structure location object
+    const structuredLocation = typeof location === 'string'
+      ? { block: location, floor: '', room: '', description: location }
+      : {
+          block: location.block || '',
+          floor: location.floor || '',
+          room: location.room || '',
+          description: location.description || '',
+          latitude: typeof location.latitude === 'number' ? location.latitude : null,
+          longitude: typeof location.longitude === 'number' ? location.longitude : null
+        };
+
+    // 6. Format images array
+    const formattedImages = Array.isArray(images)
+      ? images.map(img => typeof img === 'string' ? { url: img, uploadedAt: new Date() } : img)
+      : [];
+
+    // 7. Create Problem in MongoDB
+    const problem = await Problem.create({
+      title: problemTitle,
+      description: description.trim(),
+      category: finalCategory,
+      severity: finalSeverity,
+      priority: finalPriority,
+      location: structuredLocation,
+      images: formattedImages,
+      reportedBy: req.user._id,
+      assignedDepartment: assignedDepartment ? assignedDepartment._id : null,
+      status: 'Submitted',
+      aiAnalysis: aiResult
+    });
+
+    // 8. Create initial audit log update
+    const initialUpdate = await ProblemUpdate.create({
+      problem: problem._id,
+      updatedBy: req.user._id,
+      action: 'CREATED',
+      oldStatus: '',
+      newStatus: 'Submitted',
+      comment: 'Problem submitted and classified by Campus Intelligence Engine.'
+    });
+
+    // Attach update to problem
+    problem.updates.push(initialUpdate._id);
+    await problem.save();
+
+    // 9. Send Notification to user
+    await notifyProblemSubmitted(problem, req.user);
+
+    // Populate for clean frontend response
+    const populatedProblem = await Problem.findById(problem._id)
+      .populate('reportedBy', 'name email department role profileImage')
+      .populate('assignedDepartment', 'name code description')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role email' }
+      });
+
+    return res.status(201).json({
+      success: true,
+      message: 'Problem reported successfully.',
+      data: populatedProblem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get problems reported by the currently authenticated user
+ * GET /api/problems/my
+ */
+export const getMyProblems = async (req, res, next) => {
+  try {
+    const problems = await Problem.find({ reportedBy: req.user._id })
+      .populate('assignedDepartment', 'name code description')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role' }
+      })
+      .sort({ createdAt: -1 });
+
+    return res.json({
+      success: true,
+      count: problems.length,
+      data: problems
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get a single problem by ID with full population and history
+ * GET /api/problems/:id
+ */
+export const getProblemById = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
+
+    const problem = await Problem.findById(id)
+      .populate('reportedBy', 'name email department role profileImage')
+      .populate('assignedDepartment', 'name code description')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role email' }
+      });
+
+    if (!problem) {
+      return res.status(404).json({
+        success: false,
+        message: 'Problem not found.'
+      });
+    }
+
+    // Role check: If student, check if they are the reporter
+    if (req.user.role === 'student' && String(problem.reportedBy._id || problem.reportedBy) !== String(req.user._id)) {
+      // Optional: students can view general details but not private sensitive audit logs
+    }
+
+    return res.json({
+      success: true,
+      data: problem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get list of problems with filtering, pagination, and role isolation
+ * GET /api/problems
+ */
+export const getProblems = async (req, res, next) => {
+  try {
+    const {
+      category,
+      severity,
+      priority,
+      status,
+      department,
+      search,
+      page = 1,
+      limit = 50,
+      sortBy = 'createdAt',
+      order = 'desc'
+    } = req.query;
+
+    const query = {};
+
+    // Role-based filtering
+    if (req.user.role === 'staff') {
+      // Staff views problems belonging to their department or assigned directly to them
+      if (req.user.department) {
+        const staffDept = await Department.findOne({
+          name: { $regex: new RegExp(`^${req.user.department}$`, 'i') }
+        });
+        
+        if (staffDept) {
+          query.$or = [
+            { assignedDepartment: staffDept._id },
+            { assignedTo: req.user._id }
+          ];
+        } else {
+          query.assignedTo = req.user._id;
+        }
+      } else {
+        query.assignedTo = req.user._id;
+      }
+    }
+
+    // Filter by Category
+    if (category) {
+      query.category = category;
+    }
+
+    // Filter by Severity
+    if (severity) {
+      query.severity = severity;
+    }
+
+    // Filter by Priority
+    if (priority) {
+      query.priority = priority;
+    }
+
+    // Filter by Status
+    if (status) {
+      query.status = status;
+    }
+
+    // Filter by Department ID or Name
+    if (department) {
+      if (mongoose.Types.ObjectId.isValid(department)) {
+        query.assignedDepartment = department;
+      } else {
+        const deptDoc = await Department.findOne({
+          $or: [
+            { name: { $regex: new RegExp(`^${department}$`, 'i') } },
+            { code: { $regex: new RegExp(`^${department}$`, 'i') } }
+          ]
+        });
+        if (deptDoc) {
+          query.assignedDepartment = deptDoc._id;
+        }
+      }
+    }
+
+    // Text Search
+    if (search && search.trim()) {
+      const q = search.trim();
+      const searchRegex = new RegExp(q, 'i');
+      query.$or = [
+        { title: searchRegex },
+        { description: searchRegex },
+        { 'location.block': searchRegex },
+        { 'location.room': searchRegex },
+        { 'location.description': searchRegex },
+        { 'aiAnalysis.summary': searchRegex }
+      ];
+    }
+
+    const pageNum = parseInt(page, 10) || 1;
+    const limitNum = parseInt(limit, 10) || 50;
+    const skip = (pageNum - 1) * limitNum;
+    const sortOrder = order === 'asc' ? 1 : -1;
+
+    const [problems, total] = await Promise.all([
+      Problem.find(query)
+        .populate('reportedBy', 'name email department role profileImage')
+        .populate('assignedDepartment', 'name code description')
+        .populate('assignedTo', 'name email department')
+        .populate({
+          path: 'updates',
+          populate: { path: 'updatedBy', select: 'name role' }
+        })
+        .sort({ [sortBy]: sortOrder })
+        .skip(skip)
+        .limit(limitNum),
+      Problem.countDocuments(query)
+    ]);
+
+    return res.json({
+      success: true,
+      count: problems.length,
+      total,
+      pagination: {
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(total / limitNum) || 1
+      },
+      data: problems
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Update Problem Status
+ * PUT /api/problems/:id/status
+ */
+export const updateProblemStatus = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { status, comment = '' } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
+
+    if (!status || !PROBLEM_STATUSES.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Invalid status. Allowed values: ${PROBLEM_STATUSES.join(', ')}`
+      });
+    }
+
+    const problem = await Problem.findById(id);
+    if (!problem) {
+      return res.status(404).json({
+        success: false,
+        message: 'Problem not found.'
+      });
+    }
+
+    const oldStatus = problem.status;
+    problem.status = status;
+
+    if (status === 'Resolved') {
+      problem.resolvedAt = new Date();
+    } else if (status !== 'Resolved' && problem.resolvedAt) {
+      problem.resolvedAt = null;
+    }
+
+    // Create audit update
+    const updateRecord = await ProblemUpdate.create({
+      problem: problem._id,
+      updatedBy: req.user._id,
+      action: 'STATUS_CHANGED',
+      oldStatus,
+      newStatus: status,
+      comment: comment || `Status updated from ${oldStatus} to ${status}`
+    });
+
+    problem.updates.push(updateRecord._id);
+    await problem.save();
+
+    // Trigger notification
+    await notifyStatusChanged(problem, oldStatus, status, req.user);
+
+    const updatedProblem = await Problem.findById(problem._id)
+      .populate('reportedBy', 'name email department')
+      .populate('assignedDepartment', 'name code')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role' }
+      });
+
+    return res.json({
+      success: true,
+      message: `Problem status successfully updated to ${status}.`,
+      data: updatedProblem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Assign Staff Member to Problem
+ * PUT /api/problems/:id/assign
+ */
+export const assignStaff = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { staffId, comment = '' } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
+
+    if (!staffId || !mongoose.Types.ObjectId.isValid(staffId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid staff user ID.'
+      });
+    }
+
+    const staffUser = await User.findById(staffId);
+    if (!staffUser || !['staff', 'admin'].includes(staffUser.role)) {
+      return res.status(404).json({
+        success: false,
+        message: 'Staff member not found or user is not a staff member.'
+      });
+    }
+
+    const problem = await Problem.findById(id);
+    if (!problem) {
+      return res.status(404).json({
+        success: false,
+        message: 'Problem not found.'
+      });
+    }
+
+    const oldStatus = problem.status;
+    problem.assignedTo = staffUser._id;
+
+    if (problem.status === 'Submitted' || problem.status === 'Under Review') {
+      problem.status = 'Assigned';
+    }
+
+    const updateRecord = await ProblemUpdate.create({
+      problem: problem._id,
+      updatedBy: req.user._id,
+      action: 'STAFF_ASSIGNED',
+      oldStatus,
+      newStatus: problem.status,
+      comment: comment || `Assigned to staff specialist: ${staffUser.name}`
+    });
+
+    problem.updates.push(updateRecord._id);
+    await problem.save();
+
+    // Trigger notifications
+    await notifyProblemAssigned(problem, staffUser);
+
+    const updatedProblem = await Problem.findById(problem._id)
+      .populate('reportedBy', 'name email department')
+      .populate('assignedDepartment', 'name code')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role' }
+      });
+
+    return res.json({
+      success: true,
+      message: `Problem successfully assigned to ${staffUser.name}.`,
+      data: updatedProblem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Assign / Reassign Department to Problem
+ * PUT /api/problems/:id/department
+ */
+export const assignDepartment = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { departmentId, comment = '' } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
+
+    if (!departmentId || !mongoose.Types.ObjectId.isValid(departmentId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid department ID.'
+      });
+    }
+
+    const department = await Department.findById(departmentId);
+    if (!department) {
+      return res.status(404).json({
+        success: false,
+        message: 'Department not found.'
+      });
+    }
+
+    const problem = await Problem.findById(id);
+    if (!problem) {
+      return res.status(404).json({
+        success: false,
+        message: 'Problem not found.'
+      });
+    }
+
+    problem.assignedDepartment = department._id;
+
+    const updateRecord = await ProblemUpdate.create({
+      problem: problem._id,
+      updatedBy: req.user._id,
+      action: 'DEPARTMENT_ASSIGNED',
+      oldStatus: problem.status,
+      newStatus: problem.status,
+      comment: comment || `Department assigned to ${department.name}`
+    });
+
+    problem.updates.push(updateRecord._id);
+    await problem.save();
+
+    const updatedProblem = await Problem.findById(problem._id)
+      .populate('reportedBy', 'name email department')
+      .populate('assignedDepartment', 'name code')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role' }
+      });
+
+    return res.json({
+      success: true,
+      message: `Problem assigned to ${department.name} department.`,
+      data: updatedProblem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Reopen a Resolved Problem
+ * PUT /api/problems/:id/reopen
+ */
+export const reopenProblem = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { comment = 'Problem recurring or unresolved.' } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
+
+    const problem = await Problem.findById(id);
+    if (!problem) {
+      return res.status(404).json({
+        success: false,
+        message: 'Problem not found.'
+      });
+    }
+
+    if (problem.status !== 'Resolved' && problem.status !== 'Rejected') {
+      return res.status(400).json({
+        success: false,
+        message: `Only Resolved or Rejected problems can be reopened. Current status is ${problem.status}.`
+      });
+    }
+
+    const oldStatus = problem.status;
+    problem.status = 'Reopened';
+    problem.resolvedAt = null;
+
+    const updateRecord = await ProblemUpdate.create({
+      problem: problem._id,
+      updatedBy: req.user._id,
+      action: 'REOPENED',
+      oldStatus,
+      newStatus: 'Reopened',
+      comment: comment.trim()
+    });
+
+    problem.updates.push(updateRecord._id);
+    await problem.save();
+
+    // Notify status change
+    await notifyStatusChanged(problem, oldStatus, 'Reopened', req.user);
+
+    const updatedProblem = await Problem.findById(problem._id)
+      .populate('reportedBy', 'name email department')
+      .populate('assignedDepartment', 'name code')
+      .populate('assignedTo', 'name email department')
+      .populate({
+        path: 'updates',
+        populate: { path: 'updatedBy', select: 'name role' }
+      });
+
+    return res.json({
+      success: true,
+      message: 'Problem has been reopened for investigation.',
+      data: updatedProblem
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const problemController = {
+  previewAnalysis,
+  createProblem,
+  getMyProblems,
+  getProblemById,
+  getProblems,
+  updateProblemStatus,
+  assignStaff,
+  assignDepartment,
+  reopenProblem
+};
+
+export default problemController;

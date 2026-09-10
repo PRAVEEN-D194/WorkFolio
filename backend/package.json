@@ -7,14 +7,18 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "seed": "node src/db/seedRunner.js"
+    "seed": "node src/db/seedDepartments.js",
+    "seed:departments": "node src/db/seedDepartments.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.5",
     "multer": "^1.4.5-lts.1",
     "openai": "^4.86.1",
     "uuid": "^11.1.0"

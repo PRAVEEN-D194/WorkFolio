@@ -1,118 +1,92 @@
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js';
 import { verifyToken } from '../utils/security.js';
-import { store } from '../db/store.js';
 
 /**
- * Authentication Middleware:
- * Verifies bearer token / Supabase session token and attaches authenticated user
+ * Protect routes: verifies JWT and attaches active authenticated user to req.user
  */
-export function authenticateUser(req, res, next) {
+export const authenticateUser = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        success: false,
-        error: 'Authentication required. Please sign in.'
-      });
+    let token = null;
+
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
     }
 
-    const token = authHeader.slice(7).trim();
     if (!token) {
       return res.status(401).json({
         success: false,
-        error: 'Invalid authorization token.'
+        message: 'Authentication required. Please sign in.'
       });
     }
 
     const decoded = verifyToken(token);
-    if (!decoded) {
+    if (!decoded || !decoded.id) {
       return res.status(401).json({
         success: false,
-        error: 'Session expired or invalid. Please sign in again.'
+        message: 'Session expired or invalid token. Please sign in again.'
       });
     }
 
-    // Lookup user in store
-    const user = (decoded.id && store.findUserById(decoded.id)) ||
-                 (decoded.email && store.findUserByEmail(decoded.email)) ||
-                 {
-                   id: decoded.id || 'u-auth-user',
-                   email: decoded.email,
-                   name: decoded.name || 'Campus User',
-                   role: decoded.role || 'Student',
-                   department: decoded.department || 'General'
-                 };
+    // Lookup user in MongoDB
+    let user = await User.findById(decoded.id).select('-password');
 
-    req.user = {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      role: (user.role || 'Student').toLowerCase(),
-      department: user.department || 'General'
-    };
+    // Fallback lookup by email if id format was changed
+    if (!user && decoded.email) {
+      user = await User.findOne({ email: decoded.email.toLowerCase() }).select('-password');
+    }
 
-    next();
-  } catch (err) {
-    console.error('Authentication middleware error:', err);
-    return res.status(401).json({
-      success: false,
-      error: 'Authentication failed.'
-    });
-  }
-}
-
-/**
- * Role-Based Authorization Middleware:
- * Verifies that the authenticated user has one of the allowed roles
- * Usage: requireRole('admin') or requireRole('staff', 'admin')
- */
-export function requireRole(...allowedRoles) {
-  const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
-
-  return (req, res, next) => {
-    if (!req.user) {
+    if (!user) {
       return res.status(401).json({
         success: false,
-        error: 'Authentication required. Please sign in.'
+        message: 'User account belonging to this token no longer exists.'
       });
     }
 
-    const userRole = (req.user.role || '').toLowerCase();
-    if (!normalizedAllowed.includes(userRole)) {
+    if (!user.isActive) {
       return res.status(403).json({
         success: false,
-        error: 'Access restricted. You do not have permission to perform this operation.'
+        message: 'Your account has been deactivated. Please contact administration.'
       });
     }
 
+    req.user = user;
     next();
-  };
-}
+  } catch (error) {
+    console.error('Authentication middleware error:', error);
+    return res.status(401).json({
+      success: false,
+      message: 'Authentication failed. Please sign in again.'
+    });
+  }
+};
 
 /**
- * Optional Authentication:
- * Attaches req.user if a valid token is present, but doesn't block unauthenticated requests
+ * Optional Authentication Middleware:
+ * Attaches user to req.user if a valid token is present, but doesn't block the request if absent.
  */
-export function optionalAuth(req, res, next) {
+export const optionalAuth = async (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      const token = authHeader.slice(7).trim();
+    let token = null;
+    if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+      token = req.headers.authorization.split(' ')[1];
+    }
+
+    if (token) {
       const decoded = verifyToken(token);
-      if (decoded) {
-        const user = (decoded.id && store.findUserById(decoded.id)) ||
-                     (decoded.email && store.findUserByEmail(decoded.email)) ||
-                     decoded;
-        req.user = {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: (user.role || 'Student').toLowerCase(),
-          department: user.department || 'General'
-        };
+      if (decoded && decoded.id) {
+        const user = await User.findById(decoded.id).select('-password');
+        if (user && user.isActive) {
+          req.user = user;
+        }
       }
     }
   } catch (e) {
-    // Ignore error for optional auth
+    // Non-blocking
   }
   next();
-}
+};
+
+export default authenticateUser;

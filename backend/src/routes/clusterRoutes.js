@@ -5,7 +5,8 @@ import {
   mergeClusters,
   upvoteCluster
 } from '../controllers/clusterController.js';
-import { authenticateUser, requireRole } from '../middleware/authMiddleware.js';
+import { authenticateUser } from '../middleware/authMiddleware.js';
+import { requireRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 

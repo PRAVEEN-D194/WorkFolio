@@ -1,200 +1,233 @@
-import { store } from '../db/store.js';
-import { verifyPassword, generateToken, verifyToken } from '../utils/security.js';
+import User from '../models/User.js';
+import generateToken from '../utils/generateToken.js';
 
-// Strictly enforce official Chennai Institute of Technology email domain
 const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
 
-export const authController = {
-  /**
-   * User Registration (Students & Staff only)
-   * POST /api/auth/register
-   */
-  async register(req, res) {
-    try {
-      const { name, email, password, role = 'Student', department } = req.body;
+/**
+ * Register a new Student or Staff account
+ * POST /api/auth/register
+ */
+export const register = async (req, res, next) => {
+  try {
+    const { name, email, password, role = 'student', department } = req.body;
 
-      // 1. Required field validations
-      if (!name || !name.trim()) {
-        return res.status(400).json({ success: false, error: 'Full name is required.' });
-      }
-
-      if (!email || !email.trim()) {
-        return res.status(400).json({ success: false, error: 'Email address is required.' });
-      }
-
-      // 2. Strict @citchennai.net College Domain Check
-      if (!COLLEGE_EMAIL_REGEX.test(email.trim())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Please use your official college email address (@citchennai.net).'
-        });
-      }
-
-      if (!password || typeof password !== 'string' || password.length < 6) {
-        return res.status(400).json({
-          success: false,
-          error: 'Password must be at least 6 characters long.'
-        });
-      }
-
-      // 3. Strict Role Validation - Disallow Admin signup
-      const normalizedRole = (role || '').trim().toLowerCase();
-      if (normalizedRole === 'admin') {
-        return res.status(403).json({
-          success: false,
-          error: 'Administrator accounts cannot be registered publicly. Please contact institutional IT.'
-        });
-      }
-
-      const assignedRole = normalizedRole === 'staff' ? 'Staff' : 'Student';
-
-      // 4. Check for existing email
-      const existingUser = store.findUserByEmail(email);
-      if (existingUser) {
-        return res.status(409).json({
-          success: false,
-          error: 'An account with this email already exists.'
-        });
-      }
-
-      // 5. Create user in store
-      const newUser = store.createUser({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        role: assignedRole,
-        department: department || (assignedRole === 'Staff' ? 'Maintenance' : 'Computer Science')
-      });
-
-      // 6. Generate secure session token
-      const token = generateToken(newUser);
-
-      return res.status(201).json({
-        success: true,
-        message: 'Account registered successfully.',
-        user: {
-          id: newUser.id,
-          name: newUser.name,
-          email: newUser.email,
-          role: newUser.role,
-          department: newUser.department
-        },
-        token
-      });
-
-    } catch (err) {
-      console.error('Registration error:', err);
-      return res.status(500).json({
+    // 1. Required field validations
+    if (!name || !name.trim()) {
+      return res.status(400).json({
         success: false,
-        error: 'Unable to complete registration. Please try again.'
+        message: 'Please provide your full name.'
       });
     }
-  },
 
-  /**
-   * User Login
-   * POST /api/auth/login
-   */
-  async login(req, res) {
-    try {
-      const { email, password } = req.body;
-
-      // 1. Validation
-      if (!email || !email.trim()) {
-        return res.status(400).json({ success: false, error: 'Please enter your email address.' });
-      }
-
-      // 2. Strict @citchennai.net College Domain Check
-      if (!COLLEGE_EMAIL_REGEX.test(email.trim())) {
-        return res.status(400).json({
-          success: false,
-          error: 'Please use your official college email address (@citchennai.net).'
-        });
-      }
-
-      if (!password) {
-        return res.status(400).json({ success: false, error: 'Password is required.' });
-      }
-
-      // 3. Find user
-      const user = store.findUserByEmail(email);
-      if (!user) {
-        return res.status(401).json({
-          success: false,
-          error: 'Invalid email or password.'
-        });
-      }
-
-      // 4. Verify password
-      const isMatch = verifyPassword(password, user.passwordHash || user.password);
-      if (!isMatch) {
-        return res.status(401).json({
-          success: false,
-          error: 'Invalid email or password.'
-        });
-      }
-
-      // 5. Generate token
-      const token = generateToken(user);
-
-      return res.json({
-        success: true,
-        message: 'Login successful.',
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          department: user.department
-        },
-        token
-      });
-
-    } catch (err) {
-      console.error('Login error:', err);
-      return res.status(500).json({
+    if (!email || !email.trim()) {
+      return res.status(400).json({
         success: false,
-        error: 'Unable to connect to the server. Please try again.'
+        message: 'Please provide your official college email address.'
       });
     }
-  },
 
-  /**
-   * Verify Session / Get Current User
-   * GET /api/auth/me
-   */
-  async getMe(req, res) {
-    try {
-      const authHeader = req.headers.authorization;
-      const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
-
-      if (!token) {
-        return res.status(401).json({ success: false, error: 'No authorization token provided.' });
-      }
-
-      const decoded = verifyToken(token);
-      if (!decoded || !decoded.id) {
-        return res.status(401).json({ success: false, error: 'Session expired or invalid.' });
-      }
-
-      const user = store.findUserById(decoded.id) || store.findUserByEmail(decoded.email);
-      if (!user) {
-        return res.status(404).json({ success: false, error: 'User account not found.' });
-      }
-
-      return res.json({
-        success: true,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          department: user.department
-        }
+    // 2. Strict @citchennai.net College Domain Check
+    const cleanEmail = email.trim().toLowerCase();
+    if (!COLLEGE_EMAIL_REGEX.test(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please use your official college email address (@citchennai.net).'
       });
-    } catch (err) {
-      console.error('Auth verification error:', err);
-      return res.status(500).json({ success: false, error: 'Failed to verify authentication.' });
     }
+
+    // 3. Password validation
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.'
+      });
+    }
+
+    // 4. Strict Role Validation - Disallow Admin signup
+    const normalizedRole = (role || 'student').trim().toLowerCase();
+    if (normalizedRole === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator accounts cannot be registered publicly. Please contact institutional IT.'
+      });
+    }
+
+    if (!['student', 'staff'].includes(normalizedRole)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid role specified. Only student and staff accounts can be created.'
+      });
+    }
+
+    // 5. Check if user already exists
+    const existingUser = await User.findOne({ email: cleanEmail });
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: 'An account with this college email address already exists.'
+      });
+    }
+
+    // 6. Create User in MongoDB
+    const user = await User.create({
+      name: name.trim(),
+      email: cleanEmail,
+      password,
+      role: normalizedRole,
+      department: department ? department.trim() : (normalizedRole === 'staff' ? 'Maintenance' : 'Computer Science')
+    });
+
+    // 7. Generate JWT token
+    const token = generateToken(user);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Account registered successfully.',
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        department: user.department,
+        profileImage: user.profileImage,
+        createdAt: user.createdAt
+      },
+      token
+    });
+  } catch (error) {
+    next(error);
   }
 };
+
+/**
+ * Login existing User
+ * POST /api/auth/login
+ */
+export const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+
+    // 1. Validation
+    if (!email || !email.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter your college email address.'
+      });
+    }
+
+    if (!password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter your password.'
+      });
+    }
+
+    // 2. Strict @citchennai.net College Domain Check
+    const cleanEmail = email.trim().toLowerCase();
+    if (!COLLEGE_EMAIL_REGEX.test(cleanEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please use your official college email address (@citchennai.net).'
+      });
+    }
+
+    // 3. Find user with password field explicitly selected
+    const user = await User.findOne({ email: cleanEmail }).select('+password');
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.'
+      });
+    }
+
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account has been deactivated. Please contact administrator.'
+      });
+    }
+
+    // 4. Verify password
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.'
+      });
+    }
+
+    // 5. Generate JWT token
+    const token = generateToken(user);
+
+    return res.json({
+      success: true,
+      message: 'Login successful.',
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        department: user.department,
+        profileImage: user.profileImage,
+        createdAt: user.createdAt
+      },
+      token
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Get current authenticated user profile
+ * GET /api/auth/me
+ */
+export const getMe = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user._id).select('-password');
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found.'
+      });
+    }
+
+    return res.json({
+      success: true,
+      user: {
+        id: user._id,
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        department: user.department,
+        profileImage: user.profileImage,
+        createdAt: user.createdAt
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Logout User
+ * POST /api/auth/logout
+ */
+export const logout = async (req, res) => {
+  return res.json({
+    success: true,
+    message: 'Logged out successfully.'
+  });
+};
+
+export const authController = {
+  register,
+  login,
+  getMe,
+  logout
+};
+
+export default authController;

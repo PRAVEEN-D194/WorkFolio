@@ -7,7 +7,7 @@ const api = axios.create({
   }
 });
 
-// Attach token to outgoing requests if present
+// Attach JWT token to outgoing requests if present
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('cpi_token');
   if (token) {
@@ -19,15 +19,47 @@ api.interceptors.request.use((config) => {
 export const AuthAPI = {
   login: (credentials) => api.post('/auth/login', credentials),
   register: (userData) => api.post('/auth/register', userData),
-  getMe: () => api.get('/auth/me')
+  getMe: () => api.get('/auth/me'),
+  logout: () => api.post('/auth/logout')
 };
 
+// export const ProblemAPI = {
+//   previewAnalysis: (data) => api.post('/problems/analyze', data),
+//   createProblem: (data) => api.post('/problems', data),
+//   getMyProblems: () => api.get('/problems/my'),
+//   getProblems: (params) => api.get('/problems', { params }),
+//   getProblemById: (id) => api.get(`/problems/${id}`),
+//   updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
+//   assignStaff: (id, data) => api.put(`/problems/${id}/assign`, data),
+//   assignDepartment: (id, data) => api.put(`/problems/${id}/department`, data),
+//   reopenProblem: (id, data) => api.put(`/problems/${id}/reopen`, data)
+// };
+
+export const DepartmentAPI = {
+  getDepartments: () => api.get('/departments'),
+  createDepartment: (data) => api.post('/departments', data),
+  updateDepartment: (id, data) => api.put(`/departments/${id}`, data)
+};
+
+export const NotificationAPI = {
+  getNotifications: () => api.get('/notifications'),
+  markAsRead: (id) => api.put(`/notifications/${id}/read`),
+  markAllAsRead: () => api.put('/notifications/read-all')
+};
+
+export const AdminAPI = {
+  getDashboard: () => api.get('/admin/dashboard'),
+  getStatistics: () => api.get('/admin/statistics'),
+  getProblems: (params) => api.get('/admin/problems', { params })
+};
+
+// Backward-compatible Report and Cluster APIs
 export const ReportAPI = {
-  previewAnalysis: (data) => api.post('/reports/analyze', data),
-  submitReport: (data) => api.post('/reports', data),
-  getReports: (params) => api.get('/reports', { params }),
-  getReportById: (id) => api.get(`/reports/${id}`),
-  updateStatus: (id, data) => api.patch(`/reports/${id}/status`, data),
+  previewAnalysis: (data) => api.post('/problems/analyze', data),
+  submitReport: (data) => api.post('/problems', data),
+  getReports: (params) => api.get('/problems', { params }),
+  getReportById: (id) => api.get(`/problems/${id}`),
+  updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
   splitReport: (id, data) => api.post(`/reports/${id}/split`, data)
 };
 
@@ -38,12 +70,8 @@ export const ClusterAPI = {
   upvoteCluster: (id) => api.post(`/clusters/${id}/upvote`)
 };
 
-export const DepartmentAPI = {
-  getDepartments: () => api.get('/departments')
-};
-
 export const AnalyticsAPI = {
-  getAnalytics: () => api.get('/analytics')
+  getAnalytics: () => api.get('/admin/dashboard')
 };
 
 export const SystemAPI = {
