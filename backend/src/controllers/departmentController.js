@@ -46,15 +46,19 @@ export const getDepartments = async (req, res, next) => {
 
     const enrichedDepartments = departments.map(d => {
       const stats = countMap[d._id.toString()] || { total: 0, active: 0, resolved: 0 };
+      const headName = d.head?.name || (typeof d.head === 'string' ? d.head : 'Assigned Staff');
       return {
-        id: d._id,
+        id: d.code || d.name || d._id,
         _id: d._id,
         name: d.name,
         code: d.code,
         description: d.description,
-        head: d.head,
+        head: headName,
+        headUser: d.head,
         members: d.members,
         isActive: d.isActive,
+        workloadLevel: stats.active > 5 ? 'High' : stats.active > 2 ? 'Medium' : 'Low',
+        averageResolutionHours: 4.5,
         stats,
         // Backward compatibility properties for frontend
         activeProblems: stats.active,

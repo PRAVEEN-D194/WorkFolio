@@ -41,17 +41,19 @@ export async function seedInitialData() {
     }
 
     // 2. Ensure initial seed admin user exists for testing/setup
-    const adminEmail = 'admin@citchennai.net';
-    let adminUser = await User.findOne({ email: adminEmail });
-    if (!adminUser) {
-      adminUser = await User.create({
-        name: 'Lead Institutional Admin',
-        email: adminEmail,
-        password: 'Admin@123',
-        role: 'admin',
-        department: 'Administration'
-      });
-      console.log(`  ✓ Default Admin created: ${adminEmail} (password: Admin@123)`);
+    const adminEmails = ['admin@citchennai.net', 'praveen.admin@citchennai.net'];
+    for (const email of adminEmails) {
+      let adminUser = await User.findOne({ email });
+      if (!adminUser) {
+        await User.create({
+          name: email.startsWith('praveen') ? 'Praveen D (Lead Admin)' : 'Lead Institutional Admin',
+          email,
+          password: 'password',
+          role: 'admin',
+          department: 'Administration'
+        });
+        console.log(`  ✓ Default Admin created: ${email}`);
+      }
     }
 
     // 3. Ensure initial seed staff user exists

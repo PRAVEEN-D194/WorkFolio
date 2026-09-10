@@ -8,13 +8,13 @@ import {
   updateStatus,
   splitReport
 } from '../controllers/reportController.js';
-import { authenticateUser } from '../middleware/authMiddleware.js';
+import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
 // Student / Staff / Admin can preview AI analysis & submit reports
-router.post('/analyze', authenticateUser, requireRole('student', 'staff', 'admin'), previewReportAnalysis);
+router.post('/analyze', optionalAuth, previewReportAnalysis);
 router.post('/', authenticateUser, requireRole('student', 'staff', 'admin'), submitReport);
 
 // Student can view their own reports

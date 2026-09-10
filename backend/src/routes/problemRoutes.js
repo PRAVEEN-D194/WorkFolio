@@ -10,13 +10,13 @@ import {
   assignDepartment,
   reopenProblem
 } from '../controllers/problemController.js';
-import { authenticateUser } from '../middleware/authMiddleware.js';
+import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
 // 1. Preview AI analysis before submitting
-router.post('/analyze', authenticateUser, previewAnalysis);
+router.post('/analyze', optionalAuth, previewAnalysis);
 
 // 2. Student Problem Submission
 router.post('/', authenticateUser, requireRole('student', 'staff', 'admin'), createProblem);

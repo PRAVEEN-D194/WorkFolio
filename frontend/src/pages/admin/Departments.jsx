@@ -65,13 +65,15 @@ export default function Departments() {
       {/* Department Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
         {departments.map((dept) => {
-          const deptClusters = clusters.filter(c => c.department_id === dept.id);
-          const deptReports = reports.filter(r => r.department_id === dept.id);
+          const deptId = dept.id || dept.code || dept.name;
+          const deptClusters = clusters.filter(c => c.department_id === dept.id || c.department_id === dept.name || c.department_id === dept.code);
+          const deptReports = reports.filter(r => r.department_id === dept.id || r.department_id === dept.name || r.department_id === dept.code);
           const highPriority = deptClusters.filter(c => (c.priority_score || 0) >= 80).length;
+          const headName = typeof dept.head === 'object' ? (dept.head?.name || 'Assigned Lead') : (dept.head || 'Assigned Lead');
 
           return (
             <div
-              key={dept.id}
+              key={dept.id || dept._id || dept.name}
               className="glass-card p-6 sm:p-7 flex flex-col justify-between space-y-5 hover:-translate-y-1 transition-all"
             >
               <div className="space-y-4">
@@ -79,14 +81,14 @@ export default function Departments() {
                 {/* Top Badge */}
                 <div className="flex items-center justify-between">
                   <span className="font-sans text-xs font-bold text-[#232C97] dark:text-[#C4D9FF] bg-[#E8F9FF] dark:bg-white/10 border border-[#C4D9FF] px-3 py-1 rounded-full uppercase tracking-wider">
-                    {dept.id}
+                    {deptId}
                   </span>
                   <span className={`text-[11px] font-sans px-2.5 py-0.5 rounded-full border ${
                     dept.workloadLevel === 'High' 
                       ? 'text-signal-high bg-signal-high/10 border-signal-high/30 font-semibold' 
                       : 'text-ink-muted bg-white/70 dark:bg-white/5 border-border'
                   }`}>
-                    ● {dept.workloadLevel} Workload
+                    ● {dept.workloadLevel || 'Medium'} Workload
                   </span>
                 </div>
 
@@ -96,7 +98,7 @@ export default function Departments() {
                     {dept.name}
                   </h2>
                   <div className="text-xs text-ink-muted font-sans mt-1">
-                    Lead: {dept.head}
+                    Lead: {headName}
                   </div>
                 </div>
 

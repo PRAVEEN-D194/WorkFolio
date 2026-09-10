@@ -3,12 +3,19 @@ import React from 'react';
 const STAGES = ['Reported', 'Acknowledged', 'In Progress', 'Resolved'];
 
 export default function Timeline({ currentStatus = 'Reported', history = [], createdAt = null }) {
-  const currentIndex = STAGES.indexOf(currentStatus);
+  // Normalize Submitted and other status synonyms
+  const normalizedStatus = (!currentStatus || currentStatus === 'Submitted') 
+    ? 'Reported' 
+    : (currentStatus === 'Under Review' || currentStatus === 'Assigned')
+    ? 'Acknowledged'
+    : currentStatus;
+
+  const currentIndex = Math.max(0, STAGES.indexOf(normalizedStatus));
 
   const getStageDate = (stage) => {
-    const entry = history.find(h => h.new_status === stage);
-    if (entry && entry.timestamp) {
-      return new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+    const entry = history.find(h => h.new_status === stage || (stage === 'Reported' && h.new_status === 'Submitted'));
+    if (entry && (entry.timestamp || entry.createdAt)) {
+      return new Date(entry.timestamp || entry.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
     }
     if (stage === 'Reported' && createdAt) {
       return new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });

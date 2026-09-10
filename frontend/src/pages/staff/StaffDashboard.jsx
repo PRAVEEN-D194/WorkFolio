@@ -58,8 +58,8 @@ export default function StaffDashboard() {
     ? assignedReports
     : assignedReports.filter(r => (r.status || '').toLowerCase() === filterStatus.toLowerCase());
 
-  const pendingCount = assignedReports.filter(r => r.status === 'Reported').length;
-  const inProgressCount = assignedReports.filter(r => r.status === 'In Progress' || r.status === 'Acknowledged').length;
+  const pendingCount = assignedReports.filter(r => r.status === 'Reported' || r.status === 'Submitted').length;
+  const inProgressCount = assignedReports.filter(r => r.status === 'In Progress' || r.status === 'Acknowledged' || r.status === 'Assigned' || r.status === 'Under Review').length;
   const resolvedCount = assignedReports.filter(r => r.status === 'Resolved').length;
 
   const handleStatusChange = async (reportId, newStatus) => {

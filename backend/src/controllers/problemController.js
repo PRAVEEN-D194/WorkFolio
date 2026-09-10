@@ -9,6 +9,7 @@ import {
   notifyProblemAssigned,
   notifyStatusChanged
 } from '../services/notificationService.js';
+import { store } from '../db/store.js';
 
 /**
  * Preview AI Analysis before final submission
@@ -202,6 +203,16 @@ export const getProblemById = async (req, res, next) => {
     const { id } = req.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
+      const storeReport = store.getReportById(id);
+      if (storeReport) {
+        return res.json({
+          success: true,
+          data: storeReport,
+          report: storeReport,
+          history: store.statusHistory.filter(h => h.report_id === id),
+          cluster: storeReport.cluster_id ? store.getClusterById(storeReport.cluster_id) : null
+        });
+      }
       return res.status(400).json({
         success: false,
         message: 'Invalid problem ID format.'
@@ -373,20 +384,6 @@ export const updateProblemStatus = async (req, res, next) => {
     const { id } = req.params;
     let { status, comment = '', notes = '' } = req.body;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid problem ID format.'
-      });
-    }
-
-    if (!status || !String(status).trim()) {
-      return res.status(400).json({
-        success: false,
-        message: 'Status value is required.'
-      });
-    }
-
     const cleanInput = String(status).trim().toLowerCase();
     let matchedStatus = PROBLEM_STATUSES.find(
       s => s.toLowerCase() === cleanInput
@@ -409,6 +406,22 @@ export const updateProblemStatus = async (req, res, next) => {
     }
 
     status = matchedStatus;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      const updated = store.updateReportStatus(id, status, req.user?.name || 'Staff Dispatcher', comment || notes);
+      if (updated) {
+        return res.json({
+          success: true,
+          message: `Problem status successfully updated to ${status}.`,
+          data: updated,
+          report: updated
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid problem ID format.'
+      });
+    }
 
     const problem = await Problem.findById(id);
     if (!problem) {

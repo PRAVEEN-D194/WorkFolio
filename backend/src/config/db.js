@@ -10,10 +10,11 @@ const connectDB = async () => {
       serverSelectionTimeoutMS: 5000,
     });
 
-    console.log(`MongoDB connected successfully (${conn.connection.host}/${conn.connection.name})`);
+    console.log(`✅ MongoDB connected successfully (${conn.connection.host}/${conn.connection.name})`);
     return conn;
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
+    console.warn(`💡 Tip: Set MONGO_URI in backend/.env with your MongoDB Atlas connection string (e.g. mongodb+srv://...)`);
     if (process.env.NODE_ENV === 'production') {
       process.exit(1);
     }
