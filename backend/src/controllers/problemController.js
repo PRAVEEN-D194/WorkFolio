@@ -8,6 +8,7 @@ import {
   notifyProblemSubmitted,
   notifyProblemAssigned,
   notifyStatusChanged
+} from '../services/notificationService.js';
 import { store } from '../db/store.js';
 import { generateEmbedding } from '../services/embeddingService.js';
 import { findMatchingCluster, generateClusterTitle } from '../services/clusteringService.js';
