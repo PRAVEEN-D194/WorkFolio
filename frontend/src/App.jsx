@@ -4,14 +4,26 @@ import { AppProvider, useApp } from './context/AppContext';
 
 // Layout & Components
 import Navbar from './components/Navbar';
+import ProtectedRoute from './components/auth/ProtectedRoute';
 
-// Pages
+// Public & Auth Pages
 import LandingLogin from './pages/LandingLogin';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Unauthorized from './pages/Unauthorized';
+
+// Student Pages
 import StudentHome from './pages/student/StudentHome';
 import MyReports from './pages/student/MyReports';
 import ReportDetail from './pages/student/ReportDetail';
 import CampusIssues from './pages/student/CampusIssues';
 
+// Staff Pages
+import StaffDashboard from './pages/staff/StaffDashboard';
+import StaffIssues from './pages/staff/StaffIssues';
+import StaffReports from './pages/staff/StaffReports';
+
+// Admin Pages
 import CommandCenter from './pages/admin/CommandCenter';
 import IssueClusters from './pages/admin/IssueClusters';
 import CampusMap from './pages/admin/CampusMap';
@@ -55,22 +67,85 @@ export default function App() {
       <BrowserRouter>
         <MainLayout>
           <Routes>
-            {/* Landing / Login */}
+            {/* Public Routes */}
             <Route path="/" element={<LandingLogin />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/unauthorized" element={<Unauthorized />} />
 
-            {/* Student Routes */}
-            <Route path="/student" element={<StudentHome />} />
-            <Route path="/student/my-reports" element={<MyReports />} />
-            <Route path="/student/report/:id" element={<ReportDetail />} />
-            <Route path="/student/issues" element={<CampusIssues />} />
+            {/* Protected Student Routes (Student Only) */}
+            <Route path="/student" element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentHome />
+              </ProtectedRoute>
+            } />
+            <Route path="/student/dashboard" element={<Navigate to="/student" replace />} />
+            <Route path="/student/my-reports" element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <MyReports />
+              </ProtectedRoute>
+            } />
+            <Route path="/student/report/:id" element={
+              <ProtectedRoute allowedRoles={['student', 'staff', 'admin']}>
+                <ReportDetail />
+              </ProtectedRoute>
+            } />
+            <Route path="/student/issues" element={
+              <ProtectedRoute allowedRoles={['student', 'staff', 'admin']}>
+                <CampusIssues />
+              </ProtectedRoute>
+            } />
 
-            {/* Admin Routes */}
-            <Route path="/admin" element={<CommandCenter />} />
-            <Route path="/admin/clusters" element={<IssueClusters />} />
-            <Route path="/admin/map" element={<CampusMap />} />
-            <Route path="/admin/departments" element={<Departments />} />
-            <Route path="/admin/reports" element={<RawReports />} />
-            <Route path="/admin/analytics" element={<Analytics />} />
+            {/* Protected Staff Routes (Staff & Admin) */}
+            <Route path="/staff" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffDashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/staff/dashboard" element={<Navigate to="/staff" replace />} />
+            <Route path="/staff/issues" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffIssues />
+              </ProtectedRoute>
+            } />
+            <Route path="/staff/reports" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffReports />
+              </ProtectedRoute>
+            } />
+
+            {/* Protected Admin Routes (Admin Only) */}
+            <Route path="/admin" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <CommandCenter />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/dashboard" element={<Navigate to="/admin" replace />} />
+            <Route path="/admin/clusters" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <IssueClusters />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/map" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <CampusMap />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/departments" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Departments />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/reports" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <RawReports />
+              </ProtectedRoute>
+            } />
+            <Route path="/admin/analytics" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <Analytics />
+              </ProtectedRoute>
+            } />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />

@@ -5,12 +5,18 @@ import {
   mergeClusters,
   upvoteCluster
 } from '../controllers/clusterController.js';
+import { authenticateUser, requireRole } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.get('/', getClusters);
-router.get('/:id', getClusterById);
-router.post('/:id/merge', mergeClusters);
-router.post('/:id/upvote', upvoteCluster);
+// Authenticated users can view clusters and cluster details
+router.get('/', authenticateUser, getClusters);
+router.get('/:id', authenticateUser, getClusterById);
+
+// Admin only: Merge clusters
+router.post('/:id/merge', authenticateUser, requireRole('admin'), mergeClusters);
+
+// Student / Staff / Admin can upvote
+router.post('/:id/upvote', authenticateUser, requireRole('student', 'staff', 'admin'), upvoteCluster);
 
 export default router;

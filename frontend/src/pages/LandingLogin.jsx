@@ -1,7 +1,7 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { ShieldCheck, User, ArrowRight, Activity, Layers, Sparkles, Cpu } from 'lucide-react';
+import { ShieldCheck, User, ArrowRight, LogIn, UserPlus } from 'lucide-react';
 
 export default function LandingLogin() {
   const { setCurrentRole } = useApp();
@@ -35,10 +35,28 @@ export default function LandingLogin() {
         <p className="text-sm sm:text-base text-ink-muted leading-relaxed font-sans max-w-2xl mx-auto">
           Autonomous multi-signal recurrence detection with deterministic priority scoring, fixed infrastructure routing, and institutional memory.
         </p>
+
+        {/* Dedicated Auth CTA Banner */}
+        <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/login"
+            className="px-4 py-2 rounded-input bg-accent text-white text-xs font-medium hover:bg-accent/90 transition-all flex items-center gap-1.5 shadow-xs"
+          >
+            <LogIn className="w-3.5 h-3.5" />
+            <span>Sign In to Your Account</span>
+          </Link>
+          <Link
+            to="/signup"
+            className="px-4 py-2 rounded-input bg-surface border border-border text-ink hover:border-accent hover:text-accent text-xs font-medium transition-all flex items-center gap-1.5 shadow-xs"
+          >
+            <UserPlus className="w-3.5 h-3.5" />
+            <span>Create New Account</span>
+          </Link>
+        </div>
       </div>
 
       {/* Role Selection Entry Portals */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full my-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full my-8">
         
         {/* Student Portal Card */}
         <div

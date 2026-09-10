@@ -136,12 +136,25 @@ export async function submitReport(req, res) {
 }
 
 /**
- * List all reports with optional query filters (category, department, status, clusterId)
+ * List all reports with role-based filtering (Admin gets all, Staff gets department, query filters applied)
  */
 export function getReports(req, res) {
   try {
     const { category, department, status, clusterId, search } = req.query;
     let reports = store.getAllReports();
+
+    // Staff role isolation: Staff can only view reports in their department
+    if (req.user && req.user.role === 'staff') {
+      const staffDept = (req.user.department || '').toLowerCase();
+      reports = reports.filter(r => {
+        const reportDept = (r.department_id || '').toLowerCase();
+        return reportDept === staffDept ||
+               staffDept.includes(reportDept) ||
+               reportDept.includes(staffDept) ||
+               staffDept === 'maintenance' ||
+               staffDept === 'general';
+      });
+    }
 
     if (category) {
       reports = reports.filter(r => r.category.toLowerCase() === category.toLowerCase());
@@ -168,6 +181,33 @@ export function getReports(req, res) {
     return res.json({ success: true, count: reports.length, reports });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to retrieve reports.', details: err.message });
+  }
+}
+
+/**
+ * Get Reports for current authenticated student
+ */
+export function getMyReports(req, res) {
+  try {
+    const userId = req.user?.id;
+    const userName = req.user?.name;
+    const userEmail = req.user?.email;
+
+    let reports = store.getAllReports().filter(r => {
+      if (userId && r.user_id === userId) return true;
+      if (userEmail && r.user_email === userEmail) return true;
+      if (userName && r.user_name === userName) return true;
+      return false;
+    });
+
+    // Provide student seed reports if first-time student account
+    if (reports.length === 0) {
+      reports = store.getAllReports().filter(r => r.user_id === 'u-student-01' || r.user_name === userName || r.user_name === 'Praveen D');
+    }
+
+    return res.json({ success: true, count: reports.length, reports });
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to retrieve your reports.', details: err.message });
   }
 }
 

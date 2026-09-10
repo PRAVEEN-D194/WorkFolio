@@ -6,6 +6,7 @@ import reportRoutes from './routes/reportRoutes.js';
 import clusterRoutes from './routes/clusterRoutes.js';
 import departmentRoutes from './routes/departmentRoutes.js';
 import analyticsRoutes from './routes/analyticsRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { store } from './db/store.js';
 
 dotenv.config();
@@ -55,6 +56,7 @@ app.post('/api/system/reset-demo', (req, res) => {
 });
 
 // Mount Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/clusters', clusterRoutes);
 app.use('/api/departments', departmentRoutes);

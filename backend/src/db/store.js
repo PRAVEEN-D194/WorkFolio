@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { getDepartmentForCategory, DEPARTMENTS } from '../utils/routingTable.js';
 import { calculatePriorityScore, severityToScore } from '../utils/priorityEngine.js';
+import { hashPassword } from '../utils/security.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,12 +32,60 @@ class DataStore {
         this.embeddings = data.embeddings || {};
         this.statusHistory = data.statusHistory || [];
         this.departments = data.departments || DEPARTMENTS;
+        this.ensureDefaultUsers();
         if (this.reports.length > 0) return;
       } catch (err) {
         console.warn('Error reading persisted data, re-seeding:', err.message);
       }
     }
     this.seedDefaults();
+  }
+
+  ensureDefaultUsers() {
+    const defaultPasswordHash = hashPassword('demo123');
+    const defaultUsers = [
+      {
+        id: 'u-admin-01',
+        name: 'Praveen D (Lead Admin)',
+        email: 'praveen.admin@citchennai.net',
+        role: 'Admin',
+        department: 'IT & Infrastructure',
+        passwordHash: defaultPasswordHash
+      },
+      {
+        id: 'u-staff-01',
+        name: 'Er. S. Murugesan',
+        email: 'murugesan.staff@citchennai.net',
+        role: 'Staff',
+        department: 'Maintenance',
+        passwordHash: defaultPasswordHash
+      },
+      {
+        id: 'u-student-01',
+        name: 'Praveen D',
+        email: 'praveen.student@citchennai.net',
+        role: 'Student',
+        department: 'Computer Science',
+        passwordHash: defaultPasswordHash
+      },
+      {
+        id: 'u-student-02',
+        name: 'Farhan Sohail J',
+        email: 'farhan.student@citchennai.net',
+        role: 'Student',
+        department: 'Computer Science',
+        passwordHash: defaultPasswordHash
+      }
+    ];
+
+    defaultUsers.forEach(seedUser => {
+      const existing = this.users.find(u => u.email && u.email.toLowerCase() === seedUser.email.toLowerCase());
+      if (!existing) {
+        this.users.push(seedUser);
+      } else if (!existing.passwordHash) {
+        existing.passwordHash = defaultPasswordHash;
+      }
+    });
   }
 
   save() {
@@ -57,29 +106,41 @@ class DataStore {
 
   seedDefaults() {
     // 1. Seed Users
+    const defaultPasswordHash = hashPassword('demo123');
     const adminUser = {
       id: 'u-admin-01',
       name: 'Praveen D (Lead Admin)',
-      email: 'praveen.admin@campus.edu',
+      email: 'praveen.admin@citchennai.net',
       role: 'Admin',
-      department: 'IT & Infrastructure'
+      department: 'IT & Infrastructure',
+      passwordHash: defaultPasswordHash
     };
     const staffUser = {
       id: 'u-staff-01',
       name: 'Er. S. Murugesan',
-      email: 'murugesan.staff@campus.edu',
+      email: 'murugesan.staff@citchennai.net',
       role: 'Staff',
-      department: 'Maintenance'
+      department: 'Maintenance',
+      passwordHash: defaultPasswordHash
     };
-    const studentUser = {
+    const studentUser1 = {
       id: 'u-student-01',
-      name: 'Farhan Sohail J',
-      email: 'farhan.student@campus.edu',
+      name: 'Praveen D',
+      email: 'praveen.student@citchennai.net',
       role: 'Student',
-      department: 'Computer Science'
+      department: 'Computer Science',
+      passwordHash: defaultPasswordHash
+    };
+    const studentUser2 = {
+      id: 'u-student-02',
+      name: 'Farhan Sohail J',
+      email: 'farhan.student@citchennai.net',
+      role: 'Student',
+      department: 'Computer Science',
+      passwordHash: defaultPasswordHash
     };
 
-    this.users = [adminUser, staffUser, studentUser];
+    this.users = [adminUser, staffUser, studentUser1, studentUser2];
 
     // 2. Seed Clusters
     const cluster1Id = 'c-wifi-block-c';
@@ -652,6 +713,43 @@ class DataStore {
         singleReports: singleReportsCount
       }
     };
+  }
+
+  // User Management Methods
+  findUserByEmail(email) {
+    if (!email) return null;
+    const normalized = email.trim().toLowerCase();
+    return this.users.find(u => u.email && u.email.trim().toLowerCase() === normalized) || null;
+  }
+
+  findUserById(id) {
+    if (!id) return null;
+    return this.users.find(u => u.id === id) || null;
+  }
+
+  createUser({ name, email, password, role = 'Student', department = 'General' }) {
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = this.findUserByEmail(normalizedEmail);
+    if (existing) {
+      throw new Error('An account with this email already exists.');
+    }
+
+    const id = 'u-' + (role === 'Staff' ? 'staff' : 'student') + '-' + uuidv4().slice(0, 8);
+    const passwordHash = hashPassword(password);
+
+    const newUser = {
+      id,
+      name: name.trim(),
+      email: normalizedEmail,
+      role: role === 'Staff' ? 'Staff' : 'Student',
+      department: department ? department.trim() : 'General',
+      passwordHash,
+      created_at: new Date().toISOString()
+    };
+
+    this.users.push(newUser);
+    this.save();
+    return newUser;
   }
 }
 

@@ -7,6 +7,21 @@ const api = axios.create({
   }
 });
 
+// Attach token to outgoing requests if present
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('cpi_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+}, (error) => Promise.reject(error));
+
+export const AuthAPI = {
+  login: (credentials) => api.post('/auth/login', credentials),
+  register: (userData) => api.post('/auth/register', userData),
+  getMe: () => api.get('/auth/me')
+};
+
 export const ReportAPI = {
   previewAnalysis: (data) => api.post('/reports/analyze', data),
   submitReport: (data) => api.post('/reports', data),
