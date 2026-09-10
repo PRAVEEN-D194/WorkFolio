@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ReportAPI } from '../../services/api';
 import PriorityBadge from '../../components/PriorityBadge';
-import { Search, Filter, Split, Edit3, CheckCircle, RefreshCw } from 'lucide-react';
+import { Search, Split, FileText } from 'lucide-react';
 
 const STATUS_OPTIONS = ['Reported', 'Acknowledged', 'In Progress', 'Resolved'];
 
@@ -13,15 +13,17 @@ export default function RawReports() {
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [departmentFilter, setDepartmentFilter] = useState('ALL');
 
+  const reportList = reports || [];
+
   // Filtered reports
-  const filteredReports = reports.filter((r) => {
+  const filteredReports = reportList.filter((r) => {
     if (statusFilter !== 'ALL' && r.status !== statusFilter) return false;
     if (categoryFilter !== 'ALL' && r.category !== categoryFilter) return false;
     if (departmentFilter !== 'ALL' && r.department_id !== departmentFilter) return false;
     if (searchTerm) {
       const q = searchTerm.toLowerCase();
-      const matchDesc = r.description.toLowerCase().includes(q);
-      const matchLoc = r.location.toLowerCase().includes(q);
+      const matchDesc = (r.description || '').toLowerCase().includes(q);
+      const matchLoc = (r.location || '').toLowerCase().includes(q);
       const matchUser = (r.user_name || '').toLowerCase().includes(q);
       if (!matchDesc && !matchLoc && !matchUser) return false;
     }
@@ -38,7 +40,7 @@ export default function RawReports() {
       await refreshData();
       notify(`Status updated to ${newStatus}.`, 'success');
     } catch (err) {
-      notify('Failed to update status.', 'error');
+      notify('Failed to update status on server.', 'error');
     }
   };
 
@@ -53,26 +55,30 @@ export default function RawReports() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6 animate-fadeIn">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 animate-fadeIn">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-ink">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="space-y-1">
+          <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1E2A78]">
+            <FileText className="w-3.5 h-3.5 text-[#1E2A78]" />
+            <span>Master Incident Registry</span>
+          </div>
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
             Raw Incident Reports Registry
           </h1>
-          <p className="text-xs sm:text-sm text-ink-muted mt-1">
-            Complete database of all individual campus incident submissions with operational status control and cluster overrides.
+          <p className="text-slate-500 text-sm">
+            Complete database of campus incident submissions with status controls and cluster overrides.
           </p>
         </div>
 
-        <div className="text-xs font-mono text-ink-muted">
-          Showing <strong className="text-ink">{filteredReports.length}</strong> of {reports.length} reports
+        <div className="text-xs text-slate-500 font-medium">
+          Showing <strong className="text-slate-900 font-bold">{filteredReports.length}</strong> of {reportList.length} reports
         </div>
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 bg-surface border border-border rounded-panel text-xs font-mono">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 glass-card text-xs">
         
         {/* Search Input */}
         <div className="lg:col-span-2 relative">
@@ -81,32 +87,31 @@ export default function RawReports() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search descriptions, buildings, or student names..."
-            className="w-full pl-8 pr-3 py-2 bg-bg text-ink border border-border rounded-input focus:outline-none focus:ring-1 focus:ring-accent"
+            className="w-full pl-9 pr-3.5 py-2 glass-input text-slate-900 text-xs"
           />
-          <Search className="w-4 h-4 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
         </div>
 
         {/* Category Filter */}
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 bg-bg text-ink border border-border rounded-input focus:outline-none focus:ring-1 focus:ring-accent"
+          className="px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer"
         >
           <option value="ALL">All Categories</option>
           <option value="Wi-Fi">Wi-Fi</option>
           <option value="Network">Network</option>
           <option value="Electrical">Electrical</option>
           <option value="Plumbing">Plumbing</option>
-          <option value="Cleanliness">Cleanliness</option>
-          <option value="Hostel">Hostel</option>
-          <option value="Safety">Safety</option>
+          <option value="Sanitation">Sanitation</option>
+          <option value="HVAC">HVAC</option>
         </select>
 
         {/* Department Filter */}
         <select
           value={departmentFilter}
           onChange={(e) => setDepartmentFilter(e.target.value)}
-          className="px-3 py-2 bg-bg text-ink border border-border rounded-input focus:outline-none focus:ring-1 focus:ring-accent"
+          className="px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer"
         >
           <option value="ALL">All Departments</option>
           <option value="IT">IT</option>
@@ -120,7 +125,7 @@ export default function RawReports() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-bg text-ink border border-border rounded-input focus:outline-none focus:ring-1 focus:ring-accent"
+          className="px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer"
         >
           <option value="ALL">All Statuses</option>
           <option value="Reported">Reported</option>
@@ -132,91 +137,91 @@ export default function RawReports() {
       </div>
 
       {/* Raw Reports Table */}
-      <div className="bg-surface border border-border rounded-panel overflow-hidden shadow-xs">
+      <div className="glass-card overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-sans">
-            <thead className="bg-bg border-b border-border text-[11px] font-mono uppercase text-ink-muted">
+          <table className="w-full text-left text-xs glass-table">
+            <thead className="text-[11px] uppercase tracking-wider text-slate-600">
               <tr>
-                <th className="py-3 px-4">Report</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Location</th>
-                <th className="py-3 px-4">Priority</th>
-                <th className="py-3 px-4">Cluster Association</th>
-                <th className="py-3 px-4">Department</th>
-                <th className="py-3 px-4">Status & Action</th>
-                <th className="py-3 px-4">Created</th>
+                <th className="py-3.5 px-4 font-semibold">Report</th>
+                <th className="py-3.5 px-4 font-semibold">Category</th>
+                <th className="py-3.5 px-4 font-semibold">Location</th>
+                <th className="py-3.5 px-4 font-semibold">Priority</th>
+                <th className="py-3.5 px-4 font-semibold">Cluster Association</th>
+                <th className="py-3.5 px-4 font-semibold">Department</th>
+                <th className="py-3.5 px-4 font-semibold">Status & Action</th>
+                <th className="py-3.5 px-4 font-semibold">Created</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-slate-100/80">
               {filteredReports.map((report) => {
                 const cluster = clusters.find(c => c.id === report.cluster_id);
 
                 return (
-                  <tr key={report.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                  <tr key={report.id} className="hover:bg-white/70 transition-colors">
                     
                     {/* Report Description & Reporter */}
-                    <td className="py-3.5 px-4 max-w-xs">
-                      <div className="font-semibold text-ink line-clamp-2">
+                    <td className="py-4 px-4 max-w-xs">
+                      <div className="font-semibold text-sm text-slate-900 line-clamp-2">
                         {report.description}
                       </div>
-                      <div className="text-[10px] text-ink-muted font-mono mt-0.5">
+                      <div className="text-[11px] text-slate-500 mt-0.5">
                         By: {report.user_name}
                       </div>
                     </td>
 
                     {/* Category */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
-                      <span className="font-mono text-xs font-bold text-accent bg-accent/10 px-2 py-0.5 rounded-input">
+                    <td className="py-4 px-4 whitespace-nowrap">
+                      <span className="text-xs font-bold text-[#1E2A78] bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded-full">
                         {report.category}
                       </span>
                     </td>
 
                     {/* Location */}
-                    <td className="py-3.5 px-4 font-mono whitespace-nowrap text-ink">
+                    <td className="py-4 px-4 whitespace-nowrap text-slate-700 font-medium">
                       {report.location}
                     </td>
 
                     {/* Priority Score */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="py-4 px-4 whitespace-nowrap">
                       <PriorityBadge score={report.priority_score || 85} size="sm" />
                     </td>
 
                     {/* Cluster & Split override */}
-                    <td className="py-3.5 px-4">
+                    <td className="py-4 px-4">
                       {cluster ? (
-                        <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                          <span className="text-ink font-semibold truncate max-w-[150px]" title={cluster.title}>
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <span className="text-[#1E2A78] font-semibold truncate max-w-[150px]" title={cluster.title}>
                             {cluster.title}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleSplit(report.id)}
                             title="Split from cluster"
-                            className="p-1 text-ink-muted hover:text-signal-high rounded hover:bg-black/5 dark:hover:bg-white/5"
+                            className="p-1 text-slate-400 hover:text-rose-600 rounded-full hover:bg-rose-50 cursor-pointer transition-colors"
                           >
                             <Split className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ) : (
-                        <span className="text-[11px] font-mono text-ink-muted italic">
+                        <span className="text-xs text-slate-400 italic">
                           Single / Unclustered
                         </span>
                       )}
                     </td>
 
                     {/* Department */}
-                    <td className="py-3.5 px-4 font-mono text-xs text-ink whitespace-nowrap">
+                    <td className="py-4 px-4 text-xs text-slate-700 whitespace-nowrap font-medium">
                       {report.department_id}
                     </td>
 
                     {/* Status Dropdown */}
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="py-4 px-4 whitespace-nowrap">
                       <select
                         value={report.status}
                         onChange={(e) => handleStatusChange(report.id, e.target.value)}
-                        className={`text-xs font-mono font-medium rounded-input px-2 py-1 border border-border bg-surface focus:outline-none ${
-                          report.status === 'Resolved' ? 'text-signal-low' :
-                          report.status === 'In Progress' ? 'text-signal-mid' : 'text-ink'
+                        className={`text-xs font-semibold rounded-full px-3 py-1 border border-slate-200 bg-white focus:outline-none cursor-pointer shadow-2xs ${
+                          report.status === 'Resolved' ? 'text-emerald-600' :
+                          report.status === 'In Progress' ? 'text-amber-600' : 'text-slate-800'
                         }`}
                       >
                         {STATUS_OPTIONS.map(st => (
@@ -226,8 +231,8 @@ export default function RawReports() {
                     </td>
 
                     {/* Created */}
-                    <td className="py-3.5 px-4 font-mono text-[11px] text-ink-muted whitespace-nowrap">
-                      {new Date(report.created_at).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                    <td className="py-4 px-4 text-xs text-slate-500 whitespace-nowrap">
+                      {new Date(report.created_at || Date.now()).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                     </td>
 
                   </tr>

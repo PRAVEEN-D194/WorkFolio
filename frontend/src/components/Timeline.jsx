@@ -24,7 +24,7 @@ export default function Timeline({ currentStatus = 'Reported', history = [], cre
         
         {/* Active progress connector line */}
         <div 
-          className="absolute left-0 top-1/2 -translate-y-1/2 h-[2px] bg-accent z-0 transition-all duration-500"
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-[2px] bg-[#232C97] dark:bg-[#C4D9FF] z-0 transition-all duration-500"
           style={{ width: `${Math.max(0, (currentIndex / (STAGES.length - 1)) * 100)}%` }}
         />
 
@@ -38,9 +38,9 @@ export default function Timeline({ currentStatus = 'Reported', history = [], cre
               <div
                 className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-all ${
                   isCompleted
-                    ? 'bg-accent text-white border-2 border-surface'
-                    : 'bg-surface text-ink-muted border-2 border-border'
-                } ${isCurrent ? 'ring-2 ring-accent/30 scale-110' : ''}`}
+                    ? 'bg-[#232C97] text-white dark:bg-[#C4D9FF] dark:text-[#232C97] border-2 border-white dark:border-[#0F172A]'
+                    : 'bg-white dark:bg-white/10 text-ink-muted border-2 border-border'
+                } ${isCurrent ? 'ring-2 ring-[#232C97]/30 dark:ring-[#C4D9FF]/40 scale-110' : ''}`}
               >
                 {isCompleted ? '✓' : idx + 1}
               </div>

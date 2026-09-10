@@ -155,10 +155,10 @@ export default function Signup() {
         
         {/* Header */}
         <div className="space-y-1 text-left">
-          <h2 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-ink">
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
             Create Your Account
           </h2>
-          <p className="text-xs sm:text-sm text-ink-muted">
+          <p className="typography-card-desc text-xs sm:text-sm text-ink-muted">
             Join the CIT Chennai campus intelligence network.
           </p>
         </div>
@@ -320,7 +320,7 @@ export default function Signup() {
             <button
               type="submit"
               disabled={isLoading || isSuccess}
-              className="w-full py-2.5 px-4 rounded-input bg-accent text-white text-sm font-medium hover:bg-accent/90 focus:outline-none focus:ring-2 focus:ring-accent/40 transition-all flex items-center justify-center space-x-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
+              className="w-full typography-btn-primary py-3 px-5 rounded-full flex items-center justify-center space-x-2 shadow-xs disabled:opacity-60 disabled:cursor-not-allowed group cursor-pointer"
             >
               {isLoading ? (
                 <>
