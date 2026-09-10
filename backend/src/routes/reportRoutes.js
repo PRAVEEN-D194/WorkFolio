@@ -3,18 +3,32 @@ import {
   previewReportAnalysis,
   submitReport,
   getReports,
+  getMyReports,
   getReportById,
   updateStatus,
   splitReport
 } from '../controllers/reportController.js';
+import { authenticateUser, requireRole } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.post('/analyze', previewReportAnalysis);
-router.post('/', submitReport);
-router.get('/', getReports);
-router.get('/:id', getReportById);
-router.patch('/:id/status', updateStatus);
-router.post('/:id/split', splitReport);
+// Student / Staff / Admin can preview AI analysis & submit reports
+router.post('/analyze', authenticateUser, requireRole('student', 'staff', 'admin'), previewReportAnalysis);
+router.post('/', authenticateUser, requireRole('student', 'staff', 'admin'), submitReport);
+
+// Student can view their own reports
+router.get('/my', authenticateUser, getMyReports);
+
+// Staff and Admin can list reports (Staff is scoped to their department)
+router.get('/', authenticateUser, requireRole('staff', 'admin'), getReports);
+
+// Authenticated users can view specific report detail
+router.get('/:id', authenticateUser, getReportById);
+
+// Staff and Admin can update status
+router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateStatus);
+
+// Admin only: Split report from cluster
+router.post('/:id/split', authenticateUser, requireRole('admin'), splitReport);
 
 export default router;

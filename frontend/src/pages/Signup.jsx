@@ -6,7 +6,8 @@ import AuthInput from '../components/auth/AuthInput';
 import PasswordInput from '../components/auth/PasswordInput';
 import { useApp } from '../context/AppContext';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Strictly validate official Chennai Institute of Technology domain
+const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
 
 export default function Signup() {
   const { signup, notify } = useApp();
@@ -52,8 +53,8 @@ export default function Signup() {
       case 'email':
         if (!value.trim()) {
           error = 'Email address is required.';
-        } else if (!EMAIL_REGEX.test(value.trim())) {
-          error = 'Please enter a valid email address.';
+        } else if (!COLLEGE_EMAIL_REGEX.test(value.trim())) {
+          error = 'Please use your official college email address (@citchennai.net).';
         }
         break;
       case 'password':
@@ -158,7 +159,7 @@ export default function Signup() {
             Create Your Account
           </h2>
           <p className="text-xs sm:text-sm text-ink-muted">
-            Join the campus community and help improve your campus.
+            Join the CIT Chennai campus intelligence network.
           </p>
         </div>
 
@@ -246,13 +247,14 @@ export default function Signup() {
             name="email"
             type="email"
             label="College Email Address"
-            placeholder="e.g. alex.johnson@campus.edu"
+            placeholder="e.g. name.it2025@citchennai.net"
             value={formData.email}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.email}
             icon={Mail}
             required
+            helperText="Use your official college email (@citchennai.net)"
             autoComplete="email"
             disabled={isLoading || isSuccess}
           />

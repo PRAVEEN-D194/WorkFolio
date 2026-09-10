@@ -47,7 +47,7 @@ class DataStore {
       {
         id: 'u-admin-01',
         name: 'Praveen D (Lead Admin)',
-        email: 'praveen.admin@campus.edu',
+        email: 'praveen.admin@citchennai.net',
         role: 'Admin',
         department: 'IT & Infrastructure',
         passwordHash: defaultPasswordHash
@@ -55,7 +55,7 @@ class DataStore {
       {
         id: 'u-staff-01',
         name: 'Er. S. Murugesan',
-        email: 'murugesan.staff@campus.edu',
+        email: 'murugesan.staff@citchennai.net',
         role: 'Staff',
         department: 'Maintenance',
         passwordHash: defaultPasswordHash
@@ -63,7 +63,7 @@ class DataStore {
       {
         id: 'u-student-01',
         name: 'Praveen D',
-        email: 'praveen.student@campus.edu',
+        email: 'praveen.student@citchennai.net',
         role: 'Student',
         department: 'Computer Science',
         passwordHash: defaultPasswordHash
@@ -71,7 +71,7 @@ class DataStore {
       {
         id: 'u-student-02',
         name: 'Farhan Sohail J',
-        email: 'farhan.student@campus.edu',
+        email: 'farhan.student@citchennai.net',
         role: 'Student',
         department: 'Computer Science',
         passwordHash: defaultPasswordHash
@@ -110,7 +110,7 @@ class DataStore {
     const adminUser = {
       id: 'u-admin-01',
       name: 'Praveen D (Lead Admin)',
-      email: 'praveen.admin@campus.edu',
+      email: 'praveen.admin@citchennai.net',
       role: 'Admin',
       department: 'IT & Infrastructure',
       passwordHash: defaultPasswordHash
@@ -118,7 +118,7 @@ class DataStore {
     const staffUser = {
       id: 'u-staff-01',
       name: 'Er. S. Murugesan',
-      email: 'murugesan.staff@campus.edu',
+      email: 'murugesan.staff@citchennai.net',
       role: 'Staff',
       department: 'Maintenance',
       passwordHash: defaultPasswordHash
@@ -126,7 +126,7 @@ class DataStore {
     const studentUser1 = {
       id: 'u-student-01',
       name: 'Praveen D',
-      email: 'praveen.student@campus.edu',
+      email: 'praveen.student@citchennai.net',
       role: 'Student',
       department: 'Computer Science',
       passwordHash: defaultPasswordHash
@@ -134,7 +134,7 @@ class DataStore {
     const studentUser2 = {
       id: 'u-student-02',
       name: 'Farhan Sohail J',
-      email: 'farhan.student@campus.edu',
+      email: 'farhan.student@citchennai.net',
       role: 'Student',
       department: 'Computer Science',
       passwordHash: defaultPasswordHash

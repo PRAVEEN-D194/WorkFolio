@@ -1,7 +1,8 @@
 import { store } from '../db/store.js';
 import { verifyPassword, generateToken, verifyToken } from '../utils/security.js';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Strictly enforce official Chennai Institute of Technology email domain
+const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
 
 export const authController = {
   /**
@@ -21,8 +22,12 @@ export const authController = {
         return res.status(400).json({ success: false, error: 'Email address is required.' });
       }
 
-      if (!EMAIL_REGEX.test(email.trim())) {
-        return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
+      // 2. Strict @citchennai.net College Domain Check
+      if (!COLLEGE_EMAIL_REGEX.test(email.trim())) {
+        return res.status(400).json({
+          success: false,
+          error: 'Please use your official college email address (@citchennai.net).'
+        });
       }
 
       if (!password || typeof password !== 'string' || password.length < 6) {
@@ -32,7 +37,7 @@ export const authController = {
         });
       }
 
-      // 2. Strict Role Validation - Disallow Admin signup
+      // 3. Strict Role Validation - Disallow Admin signup
       const normalizedRole = (role || '').trim().toLowerCase();
       if (normalizedRole === 'admin') {
         return res.status(403).json({
@@ -43,7 +48,7 @@ export const authController = {
 
       const assignedRole = normalizedRole === 'staff' ? 'Staff' : 'Student';
 
-      // 3. Check for existing email
+      // 4. Check for existing email
       const existingUser = store.findUserByEmail(email);
       if (existingUser) {
         return res.status(409).json({
@@ -52,7 +57,7 @@ export const authController = {
         });
       }
 
-      // 4. Create user in store
+      // 5. Create user in store
       const newUser = store.createUser({
         name: name.trim(),
         email: email.trim(),
@@ -61,7 +66,7 @@ export const authController = {
         department: department || (assignedRole === 'Staff' ? 'Maintenance' : 'Computer Science')
       });
 
-      // 5. Generate secure session token
+      // 6. Generate secure session token
       const token = generateToken(newUser);
 
       return res.status(201).json({
@@ -99,15 +104,19 @@ export const authController = {
         return res.status(400).json({ success: false, error: 'Please enter your email address.' });
       }
 
+      // 2. Strict @citchennai.net College Domain Check
+      if (!COLLEGE_EMAIL_REGEX.test(email.trim())) {
+        return res.status(400).json({
+          success: false,
+          error: 'Please use your official college email address (@citchennai.net).'
+        });
+      }
+
       if (!password) {
         return res.status(400).json({ success: false, error: 'Password is required.' });
       }
 
-      if (!EMAIL_REGEX.test(email.trim())) {
-        return res.status(400).json({ success: false, error: 'Please enter a valid email address.' });
-      }
-
-      // 2. Find user
+      // 3. Find user
       const user = store.findUserByEmail(email);
       if (!user) {
         return res.status(401).json({
@@ -116,7 +125,7 @@ export const authController = {
         });
       }
 
-      // 3. Verify password
+      // 4. Verify password
       const isMatch = verifyPassword(password, user.passwordHash || user.password);
       if (!isMatch) {
         return res.status(401).json({
@@ -125,7 +134,7 @@ export const authController = {
         });
       }
 
-      // 4. Generate token
+      // 5. Generate token
       const token = generateToken(user);
 
       return res.json({

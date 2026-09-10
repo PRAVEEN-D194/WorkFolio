@@ -32,9 +32,9 @@ export function AppProvider({ children }) {
 
   // Fallback preset profiles for fast previewing
   const defaultProfiles = {
-    Student: { name: 'Praveen D', email: 'praveen.student@campus.edu', id: 'u-student-01', dept: 'CSE' },
-    Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@campus.edu', id: 'u-staff-01', dept: 'Maintenance' },
-    Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@campus.edu', id: 'u-admin-01', dept: 'IT & Infrastructure' }
+    Student: { name: 'Praveen D', email: 'praveen.student@citchennai.net', id: 'u-student-01', dept: 'CSE' },
+    Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@citchennai.net', id: 'u-staff-01', dept: 'Maintenance' },
+    Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@citchennai.net', id: 'u-admin-01', dept: 'IT & Infrastructure' }
   };
 
   // Active user profile based on authenticated user or active role

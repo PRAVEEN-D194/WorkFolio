@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, ArrowRight, Loader2, AlertCircle, Sparkles, Check } from 'lucide-react';
+import { Mail, ArrowRight, Loader2, AlertCircle, Sparkles } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import AuthInput from '../components/auth/AuthInput';
 import PasswordInput from '../components/auth/PasswordInput';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import { useApp } from '../context/AppContext';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Strictly validate official Chennai Institute of Technology domain
+const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
 
 export default function Login() {
   const { login, notify } = useApp();
@@ -31,8 +32,8 @@ export default function Login() {
     if (name === 'email') {
       if (!value.trim()) {
         error = 'Email address is required.';
-      } else if (!EMAIL_REGEX.test(value.trim())) {
-        error = 'Please enter a valid email address.';
+      } else if (!COLLEGE_EMAIL_REGEX.test(value.trim())) {
+        error = 'Please use your official college email address (@citchennai.net).';
       }
     } else if (name === 'password') {
       if (!value) {
@@ -111,19 +112,19 @@ export default function Login() {
   const handleDemoFill = (roleType) => {
     if (roleType === 'Student') {
       setFormData({
-        email: 'praveen.student@campus.edu',
+        email: 'praveen.student@citchennai.net',
         password: 'password',
         rememberMe: true
       });
     } else if (roleType === 'Staff') {
       setFormData({
-        email: 'murugesan.staff@campus.edu',
+        email: 'murugesan.staff@citchennai.net',
         password: 'password',
         rememberMe: true
       });
     } else if (roleType === 'Admin') {
       setFormData({
-        email: 'praveen.admin@campus.edu',
+        email: 'praveen.admin@citchennai.net',
         password: 'password',
         rememberMe: true
       });
@@ -142,7 +143,7 @@ export default function Login() {
             Welcome Back
           </h2>
           <p className="text-xs sm:text-sm text-ink-muted">
-            Sign in to continue to Campus Problem Intelligence.
+            Sign in with your CIT Chennai credentials to continue.
           </p>
         </div>
 
@@ -164,14 +165,15 @@ export default function Login() {
             id="email"
             name="email"
             type="email"
-            label="Email Address"
-            placeholder="e.g. yourname@campus.edu"
+            label="College Email Address"
+            placeholder="e.g. name.dept2025@citchennai.net"
             value={formData.email}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.email}
             icon={Mail}
             required
+            helperText="Use your official college email (@citchennai.net)"
             autoComplete="email"
             disabled={isLoading}
           />
