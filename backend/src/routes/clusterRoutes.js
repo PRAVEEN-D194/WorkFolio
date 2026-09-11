@@ -5,14 +5,14 @@ import {
   mergeClusters,
   upvoteCluster
 } from '../controllers/clusterController.js';
-import { authenticateUser } from '../middleware/authMiddleware.js';
+import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
 
 const router = Router();
 
-// Authenticated users can view clusters and cluster details
-router.get('/', authenticateUser, getClusters);
-router.get('/:id', authenticateUser, getClusterById);
+// Clusters and cluster details viewable with optional authentication
+router.get('/', optionalAuth, getClusters);
+router.get('/:id', optionalAuth, getClusterById);
 
 // Admin only: Merge clusters
 router.post('/:id/merge', authenticateUser, requireRole('admin'), mergeClusters);

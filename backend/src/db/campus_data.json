@@ -35,6 +35,135 @@
   ],
   "reports": [
     {
+      "id": "r-f5a7322b",
+      "created_at": "2026-09-11T06:11:07.043Z",
+      "status": "Reported",
+      "title": "hostel mess food is bad",
+      "description": "hostel mess food is bad",
+      "category": "Infrastructure",
+      "severity": 85,
+      "priority": "High",
+      "location": "Hostel A",
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net",
+      "user_name": "Praveen D",
+      "department_id": "Maintenance",
+      "ai_summary": "Hostel issue detected in Hostel A: hostel mess food is bad",
+      "cluster_id": "c-37d6e45b",
+      "clusterTitle": "Hostel A Infrastructure Issue",
+      "priority_score": 56
+    },
+    {
+      "id": "r-703a2bf9",
+      "created_at": "2026-09-11T06:07:35.906Z",
+      "status": "Reported",
+      "title": "Hostel B 3rd floor washroom water pressure dropped, taps run...",
+      "description": "Hostel B 3rd floor washroom water pressure dropped, taps running dry",
+      "category": "Plumbing",
+      "severity": 85,
+      "priority": "High",
+      "location": "Hostel B",
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net",
+      "user_name": "Praveen D",
+      "department_id": "Maintenance",
+      "ai_summary": "Plumbing issue detected in Hostel B: Hostel B 3rd floor washroom water pressure dropped, taps running dry",
+      "cluster_id": "c-water-hostel-b",
+      "clusterTitle": "Hostel B Water Supply Breakdown",
+      "priority_score": 86
+    },
+    {
+      "id": "r-5e34e097",
+      "created_at": "2026-09-11T05:05:21.145Z",
+      "status": "Reported",
+      "title": "C Block WiFi isn't working again on 3rd floor, no signal sin...",
+      "description": "C Block WiFi isn't working again on 3rd floor, no signal since 9 AM",
+      "category": "Internet & Network",
+      "severity": 85,
+      "priority": "High",
+      "location": "Block C",
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net",
+      "user_name": "Praveen D",
+      "department_id": "IT",
+      "ai_summary": "Internet & Network issue detected in Block C: C Block WiFi isn't working again on 3rd floor, no signal since 9 AM",
+      "cluster_id": "c-a8375efa",
+      "clusterTitle": "Block C Internet & Network Issue",
+      "priority_score": 59
+    },
+    {
+      "id": "r-e6cf6b93",
+      "created_at": "2026-09-11T04:58:55.213Z",
+      "status": "Reported",
+      "title": "Water tap leaking heavily in Hostel B 2nd floor",
+      "description": "Water tap leaking heavily in Hostel B 2nd floor restroom, water flooding floor",
+      "category": "Plumbing",
+      "severity": 85,
+      "priority": "High",
+      "location": "Hostel B",
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net",
+      "user_name": "Praveen D",
+      "department_id": "Maintenance",
+      "ai_summary": "Plumbing issue detected in Hostel B 204: Water tap leaking heavily in Hostel B 2nd floor restroom, water flooding floor",
+      "cluster_id": "c-water-hostel-b",
+      "clusterTitle": "Hostel B Water Supply Breakdown",
+      "priority_score": 85
+    },
+    {
+      "id": "r-6659b11b",
+      "created_at": "2026-09-11T04:41:48.511Z",
+      "status": "Reported",
+      "title": "C Block WiFi isn't working again on 3rd floor, no signal sin...",
+      "description": "C Block WiFi isn't working again on 3rd floor, no signal since 9 AM",
+      "category": "Internet & Network",
+      "severity": 85,
+      "priority": "High",
+      "location": "Block C",
+      "user_name": "Praveen D",
+      "department_id": "IT Support",
+      "ai_summary": "Internet & Network issue detected in Block C: C Block WiFi isn't working again on 3rd floor, no signal since 9 AM",
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net",
+      "cluster_id": "c-wifi-block-c"
+    },
+    {
+      "id": "r-e95575e3",
+      "created_at": "2026-09-11T04:41:36.492Z",
+      "status": "Reported",
+      "title": "Main Block 1st floor circuit breaker sparking near Room 104",
+      "description": "Main Block 1st floor circuit breaker sparking near Room 104",
+      "category": "Electrical",
+      "severity": 85,
+      "priority": "High",
+      "location": "Main Block",
+      "user_name": "Praveen D",
+      "department_id": "Maintenance",
+      "ai_summary": "Electrical issue detected in Main Block: Main Block 1st floor circuit breaker sparking near Room 104",
+      "cluster_id": "c-power-main-block",
+      "priority_score": 82,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
+    },
+    {
+      "id": "r-8dd830de",
+      "created_at": "2026-09-11T04:39:08.080Z",
+      "status": "Reported",
+      "title": "Hostel B 3rd floor washroom water pressure dropped, taps run...",
+      "description": "Hostel B 3rd floor washroom water pressure dropped, taps running dry",
+      "category": "Plumbing",
+      "severity": 85,
+      "priority": "High",
+      "location": "Hostel B",
+      "user_name": "Praveen D",
+      "department_id": "Maintenance",
+      "ai_summary": "Plumbing issue detected in Hostel B: Hostel B 3rd floor washroom water pressure dropped, taps running dry",
+      "cluster_id": "c-water-hostel-b",
+      "priority_score": 83,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
+    },
+    {
       "id": "r-1f0ff852",
       "created_at": "2026-09-10T14:14:44.049Z",
       "status": "Acknowledged",
@@ -1586,7 +1715,9 @@
         0
       ],
       "cluster_id": "c-wifi-block-c",
-      "priority_score": 51
+      "priority_score": 51,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-25e6e2c2",
@@ -3140,7 +3271,9 @@
         0
       ],
       "cluster_id": "c-wifi-block-c",
-      "priority_score": 51
+      "priority_score": 51,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-77bb6616",
@@ -4694,7 +4827,9 @@
         0
       ],
       "cluster_id": "c-water-hostel-b",
-      "priority_score": 48
+      "priority_score": 48,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-29f47d29",
@@ -6248,7 +6383,9 @@
         0
       ],
       "cluster_id": "c-wifi-block-c",
-      "priority_score": 91
+      "priority_score": 91,
+      "user_id": "u-student-01",
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-01",
@@ -6265,7 +6402,8 @@
       "priority_score": 95,
       "user_id": "u-student-01",
       "is_anonymous": false,
-      "resolved_at": "2026-09-10T12:21:25.390Z"
+      "resolved_at": "2026-09-10T12:21:25.390Z",
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-02",
@@ -6281,7 +6419,8 @@
       "ai_summary": "Complete internet blackout reported across C Block.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-03",
@@ -6297,7 +6436,8 @@
       "ai_summary": "Network connectivity halted in C Block.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-04",
@@ -6313,7 +6453,8 @@
       "ai_summary": "C Block 2nd floor access point not responding.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-05",
@@ -6329,7 +6470,8 @@
       "ai_summary": "Persistent Wi-Fi downtime since Monday morning in Block C.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-06",
@@ -6345,7 +6487,8 @@
       "ai_summary": "Water shortage in 3rd floor restrooms of Hostel B.",
       "priority_score": 90,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-07",
@@ -6361,7 +6504,8 @@
       "ai_summary": "Visible pipeline leak causing water logging.",
       "priority_score": 85,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-08",
@@ -6377,7 +6521,8 @@
       "ai_summary": "Low pressure water failure in Hostel B.",
       "priority_score": 90,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-09",
@@ -6393,7 +6538,8 @@
       "ai_summary": "Main Block corridor breaker tripping repeatedly.",
       "priority_score": 85,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-10",
@@ -6409,7 +6555,8 @@
       "ai_summary": "Electrical hazard and sparking near panel 104.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-11",
@@ -6417,7 +6564,7 @@
       "category": "Electrical",
       "location": "Library",
       "severity": 60,
-      "cluster_id": null,
+      "cluster_id": "c-wifi-block-c",
       "department_id": "Maintenance",
       "status": "Reported",
       "created_at": "2026-09-10T07:24:24.430Z",
@@ -6425,7 +6572,8 @@
       "ai_summary": "Library 2nd floor AC fan failure.",
       "priority_score": 60,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     },
     {
       "id": "r-12",
@@ -6433,7 +6581,7 @@
       "category": "Cleanliness",
       "location": "Canteen",
       "severity": 65,
-      "cluster_id": null,
+      "cluster_id": "c-wifi-block-c",
       "department_id": "Housekeeping",
       "status": "Acknowledged",
       "created_at": "2026-09-10T09:24:24.430Z",
@@ -6441,16 +6589,63 @@
       "ai_summary": "Canteen waste bin overflowing and needs immediate clearing.",
       "priority_score": 65,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "user_email": "praveen.student@citchennai.net"
     }
   ],
   "clusters": [
+    {
+      "id": "c-37d6e45b",
+      "title": "Hostel A Infrastructure Issue",
+      "category": "Infrastructure",
+      "location": "Hostel A",
+      "report_count": 1,
+      "priority_score": 56,
+      "priorityBreakdown": {
+        "priorityScore": 56,
+        "severity": 85,
+        "frequency": 40,
+        "impact": 45,
+        "age": 40
+      },
+      "status": "Reported",
+      "department_id": "Maintenance",
+      "previous_incidents_count": 0,
+      "impact_votes": 1,
+      "matching_confidence": 1,
+      "operational_notes": "Cluster created from initial report by Praveen D.",
+      "created_at": "2026-09-11T06:11:07.050Z",
+      "updated_at": "2026-09-11T06:11:07.050Z"
+    },
+    {
+      "id": "c-a8375efa",
+      "title": "Block C Internet & Network Issue",
+      "category": "Internet & Network",
+      "location": "Block C",
+      "report_count": 1,
+      "priority_score": 59,
+      "priorityBreakdown": {
+        "priorityScore": 59,
+        "severity": 85,
+        "frequency": 40,
+        "impact": 60,
+        "age": 41
+      },
+      "status": "Reported",
+      "department_id": "IT",
+      "previous_incidents_count": 0,
+      "impact_votes": 2,
+      "matching_confidence": 0.91,
+      "operational_notes": "Cluster created from initial report by Praveen D.",
+      "created_at": "2026-09-11T04:41:48.521Z",
+      "updated_at": "2026-09-11T05:05:21.152Z"
+    },
     {
       "id": "c-wifi-block-c",
       "title": "Block C Wi-Fi Outage",
       "category": "Wi-Fi",
       "location": "Block C",
-      "report_count": 8,
+      "report_count": 11,
       "priority_score": 91,
       "priorityBreakdown": {
         "priorityScore": 91,
@@ -6473,46 +6668,46 @@
       "title": "Hostel B Water Supply Breakdown",
       "category": "Plumbing",
       "location": "Hostel B",
-      "report_count": 4,
-      "priority_score": 85,
+      "report_count": 7,
+      "priority_score": 86,
       "priorityBreakdown": {
-        "priorityScore": 85,
-        "severity": 92,
-        "frequency": 80,
+        "priorityScore": 86,
+        "severity": 85,
+        "frequency": 92,
         "impact": 88,
         "age": 80
       },
       "status": "In Progress",
       "department_id": "Maintenance",
       "previous_incidents_count": 1,
-      "impact_votes": 13,
-      "matching_confidence": 0.92,
+      "impact_votes": 16,
+      "matching_confidence": 0.98,
       "operational_notes": "Main inlet pump valve stuck. Plumber assigned for overhead tank regulator replacement. (Merged with cluster c-5ad49d66 by Praveen D (Lead Admin))",
       "created_at": "2026-09-09T12:24:24.429Z",
-      "updated_at": "2026-09-10T12:24:24.429Z"
+      "updated_at": "2026-09-11T06:07:35.934Z"
     },
     {
       "id": "c-power-main-block",
       "title": "Main Block Power Line Tripping",
       "category": "Electrical",
       "location": "Main Block",
-      "report_count": 2,
-      "priority_score": 77,
+      "report_count": 3,
+      "priority_score": 82,
       "priorityBreakdown": {
-        "priorityScore": 77,
+        "priorityScore": 82,
         "severity": 85,
-        "frequency": 60,
-        "impact": 73,
+        "frequency": 72,
+        "impact": 80,
         "age": 92
       },
       "status": "Acknowledged",
       "department_id": "Maintenance",
       "previous_incidents_count": 2,
-      "impact_votes": 5,
-      "matching_confidence": 0.89,
+      "impact_votes": 6,
+      "matching_confidence": 0.91,
       "operational_notes": "Phase imbalance on 1st floor circuit breaker panel.",
       "created_at": "2026-09-07T12:24:24.429Z",
-      "updated_at": "2026-09-10T12:24:24.429Z"
+      "updated_at": "2026-09-11T04:41:36.500Z"
     }
   ],
   "embeddings": {
@@ -18875,6 +19070,69 @@
       "updated_by": "Praveen D (Lead Admin)",
       "notes": "Admin transitioned status to Acknowledged",
       "timestamp": "2026-09-10T14:15:01.414Z"
+    },
+    {
+      "id": "sh-af3b34f6",
+      "report_id": "r-8dd830de",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T04:39:08.080Z"
+    },
+    {
+      "id": "sh-aa5cedc2",
+      "report_id": "r-e95575e3",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T04:41:36.492Z"
+    },
+    {
+      "id": "sh-c111b4fa",
+      "report_id": "r-6659b11b",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T04:41:48.511Z"
+    },
+    {
+      "id": "sh-efad6b19",
+      "report_id": "r-e6cf6b93",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T04:58:55.213Z"
+    },
+    {
+      "id": "sh-0703c59d",
+      "report_id": "r-5e34e097",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T05:05:21.145Z"
+    },
+    {
+      "id": "sh-887b5324",
+      "report_id": "r-703a2bf9",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T06:07:35.906Z"
+    },
+    {
+      "id": "sh-3c333f95",
+      "report_id": "r-f5a7322b",
+      "old_status": null,
+      "new_status": "Reported",
+      "updated_by": "Praveen D",
+      "notes": "Initial issue report registered in system",
+      "timestamp": "2026-09-11T06:11:07.043Z"
     }
   ],
   "departments": [

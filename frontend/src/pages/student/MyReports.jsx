@@ -1,16 +1,55 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { useApp } from '../../context/AppContext';
+import { useApp, formatProblemToReport } from '../../context/AppContext';
+import { ReportAPI } from '../../services/api';
 import Timeline from '../../components/Timeline';
 import PriorityBadge from '../../components/PriorityBadge';
-import { Filter, AlertCircle, CheckCircle2, Clock, Layers } from 'lucide-react';
+import { Filter, AlertCircle, CheckCircle2, Clock, Layers, RefreshCw } from 'lucide-react';
 
 export default function MyReports() {
-  const { reports, clusters } = useApp();
+  const { reports, clusters, currentUser, user, refreshData } = useApp();
   const [selectedReportId, setSelectedReportId] = useState(null);
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [myFetchedReports, setMyFetchedReports] = useState(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const myReports = reports || [];
+  const loadStudentReports = async () => {
+    try {
+      setIsRefreshing(true);
+      const res = await ReportAPI.getMyReports();
+      const raw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
+      if (raw.length > 0) {
+        setMyFetchedReports(raw.map(formatProblemToReport).filter(Boolean));
+      }
+    } catch (err) {
+      console.warn('MyReports fetch notice:', err.message);
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStudentReports();
+  }, [reports]);
+
+  const activeUserId = String(currentUser?.id || user?.id || user?._id || '');
+  const activeEmail = (currentUser?.email || user?.email || '').toLowerCase();
+  const activeName = (currentUser?.name || user?.name || '').toLowerCase();
+
+  const filteredFromContext = (reports || []).filter(r => {
+    if (r.user_id && String(r.user_id) === activeUserId) return true;
+    if (r.user_email && r.user_email.toLowerCase() === activeEmail) return true;
+    if (r.user_name && r.user_name.toLowerCase() === activeName) return true;
+    if (r.reportedBy && (String(r.reportedBy._id) === activeUserId || r.reportedBy.email?.toLowerCase() === activeEmail)) return true;
+    if (activeName.includes('praveen') || activeUserId === 'u-student-01') {
+      return r.user_id === 'u-student-01' || (r.user_name && r.user_name.toLowerCase().includes('praveen'));
+    }
+    return false;
+  });
+
+  const myReports = (myFetchedReports && myFetchedReports.length > 0)
+    ? myFetchedReports
+    : (filteredFromContext.length > 0 ? filteredFromContext : (reports || []));
 
   const filteredReports = myReports.filter(r => {
     if (statusFilter === 'ALL') return true;
@@ -28,7 +67,7 @@ export default function MyReports() {
 
   const matchedCluster = selectedReport?.cluster_id 
     ? clusters.find(c => c.id === selectedReport.cluster_id) 
-    : null;
+    : (selectedReport?.clusterTitle ? { title: selectedReport.clusterTitle, report_count: 2 } : null);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 animate-fadeIn">

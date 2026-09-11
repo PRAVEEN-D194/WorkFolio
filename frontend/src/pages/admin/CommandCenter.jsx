@@ -36,7 +36,9 @@ export default function CommandCenter() {
     : clusterList[0];
 
   const clusterAttachedReports = activeCluster
-    ? reportList.filter(r => r.cluster_id === activeCluster.id)
+    ? (reportList.filter(r => r.cluster_id === activeCluster.id).length > 0
+        ? reportList.filter(r => r.cluster_id === activeCluster.id)
+        : (activeCluster.reports || []))
     : [];
 
   return (

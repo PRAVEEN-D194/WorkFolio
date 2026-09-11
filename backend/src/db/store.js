@@ -503,13 +503,14 @@ class DataStore {
     let report = this.reports.find(r => r.id === reportId);
     if (!report && typeof reportOrId === 'object' && reportOrId !== null) {
       report = reportOrId;
-      this.reports.push(report);
+      this.reports.unshift(report);
     }
     const cluster = this.clusters.find(c => c.id === clusterId);
     if (!cluster) return null;
 
     if (report) {
       report.cluster_id = clusterId;
+      report.clusterTitle = cluster.title;
       report.department_id = cluster.department_id;
     }
     
@@ -571,8 +572,19 @@ class DataStore {
 
     this.clusters.unshift(newCluster);
     report.cluster_id = clusterId;
+    report.clusterTitle = newCluster.title;
     report.department_id = dept;
     report.priority_score = priorityBreakdown.priorityScore;
+
+    const existingReport = this.reports.find(r => r.id === report.id);
+    if (existingReport) {
+      existingReport.cluster_id = clusterId;
+      existingReport.clusterTitle = newCluster.title;
+      existingReport.department_id = dept;
+      existingReport.priority_score = priorityBreakdown.priorityScore;
+    } else {
+      this.reports.unshift(report);
+    }
 
     this.save();
     return newCluster;

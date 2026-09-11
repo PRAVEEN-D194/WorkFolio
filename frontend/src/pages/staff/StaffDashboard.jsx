@@ -39,7 +39,10 @@ export default function StaffDashboard() {
     return reportDept === myDept ||
            myDept.includes(reportDept) ||
            reportDept.includes(myDept) ||
-           myDept === 'maintenance' ||
+           myDept.includes('maintenance') ||
+           reportDept.includes('maintenance') ||
+           reportDept.includes('electrical') ||
+           reportDept.includes('plumbing') ||
            myDept === 'general';
   });
 
@@ -50,7 +53,10 @@ export default function StaffDashboard() {
     return clusterDept === myDept ||
            myDept.includes(clusterDept) ||
            clusterDept.includes(myDept) ||
-           myDept === 'maintenance' ||
+           myDept.includes('maintenance') ||
+           clusterDept.includes('maintenance') ||
+           clusterDept.includes('electrical') ||
+           clusterDept.includes('plumbing') ||
            myDept === 'general';
   });
 

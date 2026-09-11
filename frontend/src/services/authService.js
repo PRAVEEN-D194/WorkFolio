@@ -16,7 +16,14 @@ export const authService = {
       this.saveSession(user, token, rememberMe);
       return { success: true, user, token };
     } catch (error) {
-      const message = error.response?.data?.message || error.response?.data?.error || 'Invalid email or password.';
+      let message = error.response?.data?.message || error.response?.data?.error;
+      if (!message) {
+        if (error.code === 'ERR_NETWORK' || !error.response) {
+          message = 'Cannot connect to backend server. Please ensure the backend is running on port 5000.';
+        } else {
+          message = 'Invalid email or password.';
+        }
+      }
       return { success: false, error: message };
     }
   },

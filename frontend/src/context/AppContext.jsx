@@ -318,7 +318,9 @@ export function formatProblemToReport(p) {
     aiAnalysis: p.aiAnalysis,
     updates: p.updates || [],
     images: p.images || [],
-    cluster_id: p.cluster_id || null
+    cluster_id: p.cluster_id || null,
+    clusterTitle: p.clusterTitle || null,
+    user_id: p.user_id || (p.reportedBy && (p.reportedBy._id || p.reportedBy.id)) || null
   };
 }
 
@@ -453,29 +455,28 @@ export function AppProvider({ children }) {
         // Clusters optional
       }
 
-      // 2. Fetch Real Problems from MongoDB
+      // 2. Fetch Real Problems from Backend
       try {
-        const role = (user?.role || authService.getUser()?.role || currentRole || 'Student').toLowerCase();
         let fetchedRaw = [];
 
-        if (role === 'admin' || role === 'staff') {
-          try {
-            const res = await ReportAPI.getReports();
-            fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
-          } catch (rErr) {
-            console.warn('Admin/staff problems fetch notice:', rErr.message);
-          }
-        } else {
-          // Student role: fetch user's reported problems from MongoDB
+        try {
+          const res = await ReportAPI.getReports();
+          fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
+        } catch (rErr) {
+          console.warn('Reports fetch notice:', rErr.message);
+        }
+
+        // If empty, try getMyReports
+        if (!fetchedRaw || fetchedRaw.length === 0) {
           try {
             const myRes = await ReportAPI.getMyReports();
             fetchedRaw = myRes.data?.data || myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
           } catch (mErr) {
-            console.warn('Student problems fetch notice:', mErr.message);
+            console.warn('MyReports fetch notice:', mErr.message);
           }
         }
 
-        if (Array.isArray(fetchedRaw)) {
+        if (Array.isArray(fetchedRaw) && fetchedRaw.length > 0) {
           const formatted = fetchedRaw.map(formatProblemToReport).filter(Boolean);
           setReports(formatted);
         }
