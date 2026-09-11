@@ -143,16 +143,12 @@ export function getReports(req, res) {
     const { category, department, status, clusterId, search } = req.query;
     let reports = store.getAllReports();
 
-    // Staff role isolation: Staff can only view reports in their department
+    // Staff role isolation: Staff can only view reports assigned to them
     if (req.user && req.user.role === 'staff') {
-      const staffDept = (req.user.department || '').toLowerCase();
+      const staffIdStr = String(req.user._id || req.user.id || '');
       reports = reports.filter(r => {
-        const reportDept = (r.department_id || '').toLowerCase();
-        return reportDept === staffDept ||
-               staffDept.includes(reportDept) ||
-               reportDept.includes(staffDept) ||
-               staffDept === 'maintenance' ||
-               staffDept === 'general';
+        const assignedId = String(r.assignedTo?._id || r.assignedTo || r.assigned_to || '');
+        return assignedId === staffIdStr;
       });
     }
 

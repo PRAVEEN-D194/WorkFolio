@@ -118,6 +118,11 @@ export default function App() {
                 <ReportDetail />
               </ProtectedRoute>
             } />
+            <Route path="/student/reports/:id" element={
+              <ProtectedRoute allowedRoles={['student', 'staff', 'admin']}>
+                <ReportDetail />
+              </ProtectedRoute>
+            } />
             <Route path="/student/issues" element={
               <ProtectedRoute allowedRoles={['student', 'staff', 'admin']}>
                 <CampusIssues />

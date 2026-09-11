@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ReportAPI } from '../../services/api';
+import { useApp } from '../../context/AppContext';
+import { ReportAPI, AdminAPI, ProblemAPI } from '../../services/api';
 import Timeline from '../../components/Timeline';
 import PriorityBadge from '../../components/PriorityBadge';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, UserCheck } from 'lucide-react';
 
 export default function ReportDetail() {
   const { id } = useParams();
+  const { currentUser, notify, refreshData } = useApp();
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [staffList, setStaffList] = useState([]);
+  const [assigning, setAssigning] = useState(false);
 
   useEffect(() => {
     async function fetchDetails() {
@@ -24,6 +28,37 @@ export default function ReportDetail() {
     }
     if (id) fetchDetails();
   }, [id]);
+
+  useEffect(() => {
+    if (currentUser?.role === 'admin') {
+      AdminAPI.getStaff()
+        .then(res => {
+          const data = res.data?.data || res.data?.staff || res.data || [];
+          setStaffList(Array.isArray(data) ? data : []);
+        })
+        .catch(err => console.error('Failed to load staff:', err));
+    }
+  }, [currentUser]);
+
+  const handleAssignStaff = async (staffId) => {
+    if (!staffId) return;
+    try {
+      setAssigning(true);
+      const targetStaff = staffList.find(s => (s._id || s.id) === staffId);
+      await ProblemAPI.assignStaff(id, {
+        staffId,
+        comment: `Assigned to ${targetStaff?.name || 'Staff'}`
+      });
+      const res = await ReportAPI.getReportById(id);
+      setReportData(res.data);
+      if (refreshData) await refreshData();
+      notify(`Report assigned to ${targetStaff?.name || 'Staff'}.`, 'success');
+    } catch (err) {
+      notify('Failed to assign staff.', 'error');
+    } finally {
+      setAssigning(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -45,6 +80,7 @@ export default function ReportDetail() {
   }
 
   const { report, history, cluster } = reportData;
+  const assignedStaffName = report.assignedTo?.name || (typeof report.assignedTo === 'string' ? report.assignedTo : null);
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-6 animate-fadeIn">
@@ -63,11 +99,11 @@ export default function ReportDetail() {
                 {report.category}
               </span>
               <span className="text-xs font-sans text-ink-muted">
-                Report #{report.id}
+                Report #{report.id || report._id}
               </span>
             </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#232C97] dark:text-[#EEF3FF] mt-1">
-              {report.description}
+              {report.title || report.description}
             </h1>
           </div>
 
@@ -82,12 +118,12 @@ export default function ReportDetail() {
           <Timeline
             currentStatus={report.status}
             history={history}
-            createdAt={report.created_at}
+            createdAt={report.created_at || report.createdAt}
           />
         </div>
 
         {/* Metadata Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans">
           <div className="p-4 bg-white/70 dark:bg-white/5 rounded-xl border border-border space-y-1">
             <span className="text-ink-muted text-[11px]">Location Node</span>
             <div className="text-base font-serif font-bold text-ink">{report.location}</div>
@@ -95,7 +131,30 @@ export default function ReportDetail() {
 
           <div className="p-4 bg-white/70 dark:bg-white/5 rounded-xl border border-border space-y-1">
             <span className="text-ink-muted text-[11px]">Assigned Department</span>
-            <div className="text-base font-serif font-bold text-ink">{report.department_id}</div>
+            <div className="text-base font-serif font-bold text-ink">{report.department_id || report.assignedDepartment?.name || 'Maintenance'}</div>
+          </div>
+
+          <div className="p-4 bg-white/70 dark:bg-white/5 rounded-xl border border-border space-y-1">
+            <span className="text-ink-muted text-[11px]">Assigned Staff</span>
+            {currentUser?.role === 'admin' ? (
+              <select
+                value={report.assignedTo?._id || (typeof report.assignedTo === 'string' ? report.assignedTo : '')}
+                disabled={assigning}
+                onChange={(e) => handleAssignStaff(e.target.value)}
+                className="w-full mt-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-800 focus:outline-none cursor-pointer"
+              >
+                <option value="">{assignedStaffName ? 'Change Staff...' : 'Select Staff...'}</option>
+                {staffList.map(st => (
+                  <option key={st._id || st.id} value={st._id || st.id}>
+                    {st.name} ({st.department || 'Staff'})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <div className="text-base font-serif font-bold text-ink">
+                {assignedStaffName || 'Unassigned'}
+              </div>
+            )}
           </div>
         </div>
 
@@ -110,6 +169,43 @@ export default function ReportDetail() {
             </p>
           </div>
         )}
+
+        {/* Attached Photographic Evidence */}
+        <div className="p-5 bg-white/70 dark:bg-white/5 rounded-2xl border border-border space-y-3">
+          <span className="text-xs font-sans font-semibold text-[#232C97] dark:text-[#C4D9FF] uppercase tracking-wider block">
+            Incident Photographic Evidence
+          </span>
+          {(report.images && report.images.length > 0) || report.image || report.image_url ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {(report.images && report.images.length > 0
+                ? report.images.map((img, idx) => (
+                    <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video group">
+                      <img
+                        src={typeof img === 'string' ? img : img.url}
+                        alt={`Evidence ${idx + 1}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </div>
+                  ))
+                : [report.image || report.image_url].filter(Boolean).map((imgUrl, idx) => (
+                    <div key={idx} className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video group">
+                      <img
+                        src={imgUrl}
+                        alt="Evidence"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => { e.target.style.display = 'none'; }}
+                      />
+                    </div>
+                  ))
+              )}
+            </div>
+          ) : (
+            <div className="py-4 px-3 bg-slate-50 dark:bg-white/5 rounded-xl border border-dashed border-slate-200 text-center">
+              <p className="text-xs text-slate-500">No photographic evidence was uploaded with this report.</p>
+            </div>
+          )}
+        </div>
 
         {/* Linked Cluster */}
         {cluster && (

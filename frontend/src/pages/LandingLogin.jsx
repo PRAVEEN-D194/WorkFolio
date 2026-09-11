@@ -30,17 +30,17 @@ export default function LandingLogin() {
   const handleSelectRole = async (role) => {
     setCurrentRole(role);
     if (role === 'Student') {
-      await login({ email: 'praveen.student@student.net', password: 'password', rememberMe: true });
-      await refreshData();
-      navigate('/student');
+      // await login({ email: 'praveen.student@student.net', password: 'password', rememberMe: true });
+      // await refreshData();
+      navigate('/login');
     } else if (role === 'Staff') {
-      await login({ email: 'murugesan.staff@faculty.net', password: 'password', rememberMe: true });
-      await refreshData();
-      navigate('/staff');
+      // await login({ email: 'murugesan.staff@faculty.net', password: 'password', rememberMe: true });
+      // await refreshData();
+      navigate('/login');
     } else {
-      await login({ email: 'praveen.admin@faculty.net', password: 'password', rememberMe: true });
-      await refreshData();
-      navigate('/admin');
+      // await login({ email: 'praveen.admin@faculty.net', password: 'password', rememberMe: true });
+      // await refreshData();
+      navigate('/login');
     }
   };
 

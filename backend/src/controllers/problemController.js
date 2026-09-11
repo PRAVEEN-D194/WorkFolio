@@ -1,3 +1,5 @@
+import path from 'path';
+import fs from 'fs';
 import mongoose from 'mongoose';
 import Problem, { PROBLEM_STATUSES, PROBLEM_CATEGORIES, PROBLEM_SEVERITIES, PROBLEM_PRIORITIES } from '../models/Problem.js';
 import Department from '../models/Department.js';
@@ -108,22 +110,100 @@ export const createProblem = async (req, res, next) => {
       }
     }
 
-    // 5. Structure location object
-    const structuredLocation = typeof location === 'string'
-      ? { block: location, floor: '', room: '', description: location }
-      : {
-          block: location.block || '',
-          floor: location.floor || '',
-          room: location.room || '',
-          description: location.description || '',
-          latitude: typeof location.latitude === 'number' ? location.latitude : null,
-          longitude: typeof location.longitude === 'number' ? location.longitude : null
-        };
+    // 5. Structure location object (support parsed object or stringified JSON from FormData)
+    let structuredLocation = { block: 'Block C', floor: '', room: '', description: 'Block C' };
+    if (typeof location === 'string') {
+      if (location.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(location);
+          structuredLocation = {
+            block: parsed.block || '',
+            floor: parsed.floor || '',
+            room: parsed.room || '',
+            description: parsed.description || parsed.block || '',
+            latitude: typeof parsed.latitude === 'number' ? parsed.latitude : null,
+            longitude: typeof parsed.longitude === 'number' ? parsed.longitude : null
+          };
+        } catch (e) {
+          structuredLocation = { block: location, floor: '', room: '', description: location };
+        }
+      } else {
+        structuredLocation = { block: location, floor: '', room: '', description: location };
+      }
+    } else if (location && typeof location === 'object') {
+      structuredLocation = {
+        block: location.block || '',
+        floor: location.floor || '',
+        room: location.room || '',
+        description: location.description || location.block || '',
+        latitude: typeof location.latitude === 'number' ? location.latitude : null,
+        longitude: typeof location.longitude === 'number' ? location.longitude : null
+      };
+    }
 
-    // 6. Format images array
-    const formattedImages = Array.isArray(images)
-      ? images.map(img => typeof img === 'string' ? { url: img, uploadedAt: new Date() } : img)
-      : [];
+    // 6. Format and store real uploaded images (support multipart files, base64 data URLs, and URLs)
+    const formattedImages = [];
+
+    // Check multer uploaded files in req.files / req.file
+    if (req.files && Array.isArray(req.files) && req.files.length > 0) {
+      req.files.forEach(f => {
+        formattedImages.push({
+          url: `/uploads/${f.filename}`,
+          publicId: f.filename,
+          uploadedAt: new Date()
+        });
+      });
+    } else if (req.file) {
+      formattedImages.push({
+        url: `/uploads/${req.file.filename}`,
+        publicId: req.file.filename,
+        uploadedAt: new Date()
+      });
+    }
+
+    // Check body images (array of strings, single URL string, or base64 Data URLs)
+    const rawBodyImages = Array.isArray(images) 
+      ? images 
+      : (images ? [images] : (req.body.image ? [req.body.image] : (req.body.imageUrl ? [req.body.imageUrl] : (imageBase64 ? [imageBase64] : []))));
+
+    for (const img of rawBodyImages) {
+      if (typeof img === 'string' && img.trim()) {
+        const cleanImg = img.trim();
+        if (cleanImg.startsWith('data:image/')) {
+          try {
+            const matches = cleanImg.match(/^data:image\/([a-zA-Z0-9+]+);base64,(.+)$/);
+            if (matches) {
+              const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1];
+              const buffer = Buffer.from(matches[2], 'base64');
+              const filename = `report-${Date.now()}-${Math.round(Math.random() * 1e9)}.${ext}`;
+              const uploadDir = path.resolve('uploads');
+              if (!fs.existsSync(uploadDir)) {
+                fs.mkdirSync(uploadDir, { recursive: true });
+              }
+              fs.writeFileSync(path.join(uploadDir, filename), buffer);
+              formattedImages.push({
+                url: `/uploads/${filename}`,
+                publicId: filename,
+                uploadedAt: new Date()
+              });
+              continue;
+            }
+          } catch (b64Err) {
+            console.warn('Could not write base64 image to uploads disk:', b64Err.message);
+          }
+        }
+        formattedImages.push({
+          url: cleanImg,
+          uploadedAt: new Date()
+        });
+      } else if (img && img.url) {
+        formattedImages.push({
+          url: img.url,
+          publicId: img.publicId || '',
+          uploadedAt: img.uploadedAt || new Date()
+        });
+      }
+    }
 
     // 7. Create Problem in MongoDB (or in-memory store if DB is offline)
     let problem = null;
@@ -243,6 +323,9 @@ export const createProblem = async (req, res, next) => {
           user_email: req.user?.email || '',
           user_name: req.user?.name || 'Student Reporter',
           ai_summary: aiResult.summary || description.trim(),
+          images: formattedImages,
+          image: formattedImages[0]?.url || '',
+          image_url: formattedImages[0]?.url || '',
           embedding
         }, matched.id, matchResult.confidence);
 
@@ -262,6 +345,9 @@ export const createProblem = async (req, res, next) => {
           user_email: req.user?.email || '',
           user_name: req.user?.name || 'Student Reporter',
           ai_summary: aiResult.summary || description.trim(),
+          images: formattedImages,
+          image: formattedImages[0]?.url || '',
+          image_url: formattedImages[0]?.url || '',
           embedding
         }, clusterTitle);
       }
@@ -390,7 +476,11 @@ function mapStoreReportToProblem(r) {
       comment: h.notes,
       updatedBy: { name: h.updated_by, role: 'staff' },
       createdAt: h.timestamp
-    }))
+    })),
+    images: Array.isArray(r.images) 
+      ? r.images.map(img => typeof img === 'string' ? { url: img } : img) 
+      : (r.image ? [{ url: r.image }] : []),
+    image: (Array.isArray(r.images) && (typeof r.images[0] === 'string' ? r.images[0] : r.images[0]?.url)) || r.image || null
   };
 }
 
@@ -553,28 +643,15 @@ export const getProblems = async (req, res, next) => {
 
     let problems = [];
     let total = 0;
+    let dbSuccess = false;
 
     if (Problem.db && Problem.db.readyState === 1) {
       try {
         const query = {};
 
-        // Role-based filtering
+        // Role-based filtering: Staff sees strictly problems assigned to them
         if (req.user && req.user.role === 'staff') {
-          if (req.user.department) {
-            const staffDept = await Department.findOne({
-              name: { $regex: new RegExp(`^${req.user.department}$`, 'i') }
-            });
-            if (staffDept) {
-              query.$or = [
-                { assignedDepartment: staffDept._id },
-                { assignedTo: req.user._id }
-              ];
-            } else {
-              query.assignedTo = req.user._id;
-            }
-          } else {
-            query.assignedTo = req.user._id;
-          }
+          query.assignedTo = req.user._id;
         }
 
         if (category && category !== 'ALL') query.category = category;
@@ -618,7 +695,7 @@ export const getProblems = async (req, res, next) => {
           Problem.find(query)
             .populate('reportedBy', 'name email department role profileImage')
             .populate('assignedDepartment', 'name code description')
-            .populate('assignedTo', 'name email department')
+            .populate('assignedTo', 'name email department role')
             .populate({
               path: 'updates',
               populate: { path: 'updatedBy', select: 'name role' }
@@ -631,25 +708,21 @@ export const getProblems = async (req, res, next) => {
 
         problems = mongoProblems;
         total = count;
+        dbSuccess = true;
       } catch (dbErr) {
         console.warn('MongoDB getProblems notice, falling back to local store:', dbErr.message);
       }
     }
 
-    if (!problems || problems.length === 0) {
+    if (!dbSuccess) {
       let storeReports = store.getAllReports();
 
-      // Role isolation: Staff views problems belonging to their department
+      // Role isolation: Staff views strictly problems assigned to them
       if (req.user && req.user.role === 'staff') {
-        const staffDept = (req.user.department || 'Maintenance').toLowerCase();
+        const staffIdStr = String(req.user._id || req.user.id || '');
         storeReports = storeReports.filter(r => {
-          const rDept = (r.department_id || '').toLowerCase();
-          return rDept === staffDept ||
-                 staffDept.includes(rDept) ||
-                 rDept.includes(staffDept) ||
-                 staffDept.includes('maintenance') ||
-                 staffDept.includes('facilities') ||
-                 rDept.includes('maintenance');
+          const assignedId = String(r.assignedTo?._id || r.assignedTo || r.assigned_to || '');
+          return assignedId === staffIdStr;
         });
       }
 

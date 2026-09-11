@@ -143,6 +143,30 @@ export const optionalAuth = async (req, res, next) => {
   next();
 };
 
+/**
+ * Role-based authorization middleware:
+ * Ensures the authenticated user has one of the allowed roles.
+ */
+export const requireRole = (...allowedRoles) => {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required. Please sign in.'
+      });
+    }
+    const userRole = (req.user.role || '').toLowerCase();
+    const hasRole = allowedRoles.some(r => r.toLowerCase() === userRole);
+    if (!hasRole) {
+      return res.status(403).json({
+        success: false,
+        message: `Access denied. Role '${req.user.role}' is not authorized for this action.`
+      });
+    }
+    next();
+  };
+};
+
 export default authenticateUser;
 
 

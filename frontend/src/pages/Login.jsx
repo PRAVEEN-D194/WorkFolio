@@ -124,7 +124,7 @@ export default function Login() {
 
       if (result.success) {
         notify(`Welcome back, ${result.user.name}!`, 'success');
-        
+
         // Role-based Redirection
         const role = result.user.role;
         const redirectPath = location.state?.from?.pathname || (
@@ -156,7 +156,7 @@ export default function Login() {
   return (
     <AuthLayout>
       <div className="space-y-6">
-        
+
         {/* Header */}
         <div className="space-y-1.5 text-left">
           <h2 className="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-ink">
@@ -168,65 +168,6 @@ export default function Login() {
         </div>
 
         {/* Role Persona Switcher with Real Stock Avatars */}
-        <div className="space-y-2.5 text-left">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-semibold text-slate-700 uppercase tracking-wider text-[11px]">Select Role Profile</span>
-            <span className="text-[11px] text-blue-600 font-medium">One-click credential fill</span>
-          </div>
-          <div className="grid grid-cols-3 gap-2.5">
-            {PERSONAS.map((persona) => {
-              const isSelected = selectedPersona.role === persona.role;
-              return (
-                <button
-                  key={persona.role}
-                  type="button"
-                  onClick={() => handleDemoFill(persona)}
-                  className={`p-2 sm:p-2.5 rounded-2xl border text-left transition-all flex flex-col items-center text-center group cursor-pointer ${
-                    isSelected
-                      ? 'bg-blue-50/80 border-[#1E2A78] shadow-xs ring-2 ring-[#1E2A78]/20'
-                      : 'bg-white/70 hover:bg-white border-slate-200 hover:border-slate-300'
-                  }`}
-                >
-                  <div className="relative">
-                    <img
-                      src={persona.avatar}
-                      alt={persona.name}
-                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover border-2 border-white shadow-xs"
-                    />
-                    {isSelected && (
-                      <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-[#1E2A78] text-white rounded-full flex items-center justify-center text-[9px] font-bold">
-                        ✓
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs font-bold text-slate-900 mt-1.5 leading-tight truncate w-full">
-                    {persona.role}
-                  </span>
-                  <span className="text-[10px] text-slate-500 truncate w-full">
-                    {persona.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Profile Micro-Banner */}
-          <div className="p-2.5 rounded-xl bg-blue-50/50 border border-blue-100/80 flex items-center justify-between text-xs text-slate-700">
-            <div className="flex items-center space-x-2 truncate">
-              <img
-                src={selectedPersona.avatar}
-                alt=""
-                className="w-5 h-5 rounded-full object-cover border border-blue-200"
-              />
-              <span className="truncate">
-                Testing as <strong className="text-slate-900 font-semibold">{selectedPersona.name}</strong> ({selectedPersona.dept})
-              </span>
-            </div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E2A78] px-2 py-0.5 rounded-full bg-blue-100/70 shrink-0 ml-2">
-              {selectedPersona.badge}
-            </span>
-          </div>
-        </div>
 
         {/* Global Error Banner */}
         {serverError && (
@@ -241,7 +182,7 @@ export default function Login() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          
+
           <AuthInput
             id="email"
             name="email"
@@ -324,7 +265,7 @@ export default function Login() {
               <Sparkles className="w-3 h-3 text-signal-mid" />
               Quick Demo Personas
             </span>
-            <span className="text-[10px] text-ink-muted/80">Default Password: demo123</span>
+            {/* <span className="text-[10px] text-ink-muted/80">Default Password: demo123</span> */}
           </div>
 
           <div className="grid grid-cols-3 gap-2">
@@ -335,11 +276,10 @@ export default function Login() {
                   key={p.role}
                   type="button"
                   onClick={() => handleDemoFill(p)}
-                  className={`py-1.5 px-2 text-xs font-sans rounded-full border transition-all text-center flex items-center justify-center space-x-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'bg-[#1E2A78] text-white border-[#1E2A78] font-semibold shadow-xs'
-                      : 'bg-white/70 hover:bg-white border-border hover:border-[#1E2A78]/40 text-ink hover:text-[#1E2A78]'
-                  }`}
+                  className={`py-1.5 px-2 text-xs font-sans rounded-full border transition-all text-center flex items-center justify-center space-x-1.5 cursor-pointer ${isSelected
+                    ? 'bg-[#1E2A78] text-white border-[#1E2A78] font-semibold shadow-xs'
+                    : 'bg-white/70 hover:bg-white border-border hover:border-[#1E2A78]/40 text-ink hover:text-[#1E2A78]'
+                    }`}
                 >
                   <img src={p.avatar} alt="" className="w-3.5 h-3.5 rounded-full object-cover" />
                   <span>{p.role}</span>

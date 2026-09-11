@@ -42,7 +42,7 @@ export const AuthAPI = {
 
 export const ProblemAPI = {
   previewAnalysis: (data) => api.post('/problems/analyze', data),
-  createProblem: (data) => api.post('/problems', data),
+  createProblem: (data) => api.post('/problems', data, data instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : {}),
   getMyProblems: () => api.get('/problems/my'),
   getProblems: (params) => api.get('/problems', { params }),
   getProblemById: (id) => api.get(`/problems/${id}`),
@@ -67,7 +67,8 @@ export const NotificationAPI = {
 export const AdminAPI = {
   getDashboard: () => api.get('/admin/dashboard'),
   getStatistics: () => api.get('/admin/statistics'),
-  getProblems: (params) => api.get('/admin/problems', { params })
+  getProblems: (params) => api.get('/admin/problems', { params }),
+  getStaff: () => api.get('/admin/staff')
 };
 
 // Backward-compatible Report API mapping directly to real MongoDB endpoints

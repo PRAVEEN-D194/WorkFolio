@@ -291,10 +291,32 @@ export const getAdminProblems = async (req, res, next) => {
   }
 };
 
+/**
+ * Get all active staff users for assignment
+ * GET /api/admin/staff
+ */
+export const getStaffUsers = async (req, res, next) => {
+  try {
+    const staff = await User.find({ role: 'staff', isActive: true })
+      .select('_id id name email department role profileImage')
+      .sort({ name: 1 });
+
+    return res.json({
+      success: true,
+      count: staff.length,
+      data: staff,
+      staff
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const adminController = {
   getDashboard,
   getStatistics,
-  getAdminProblems
+  getAdminProblems,
+  getStaffUsers
 };
 
 export default adminController;

@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext';
 import { ProblemAPI } from '../../services/api';
 import AIReadbackModal from '../../components/AIReadbackModal';
 import HeroDetectionModal from '../../components/HeroDetectionModal';
-import { Send, MapPin, Camera, UserCheck, ShieldAlert, Sparkles, AlertCircle } from 'lucide-react';
+import { Send, MapPin, Link2, Sparkles, AlertCircle, Image as ImageIcon } from 'lucide-react';
 
 const BUILDINGS = [
   'Block C',
@@ -24,7 +24,8 @@ export default function StudentHome() {
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('Block C');
   const [isAnonymous, setIsAnonymous] = useState(false);
-  const [selectedImage, setSelectedImage] = useState(null);
+  const [imageUrl, setImageUrl] = useState('');
+  const [imagePreviewError, setImagePreviewError] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -49,17 +50,6 @@ export default function StudentHome() {
     }
   };
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setSelectedImage(reader.result);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
   // Step 1: Trigger AI Read-back
   const handleFormSubmit = async (e) => {
     e.preventDefault();
@@ -81,8 +71,8 @@ export default function StudentHome() {
       // Intelligent heuristic fallback preview
       setAiReadbackData({
         category: description.toLowerCase().includes('wifi') || description.toLowerCase().includes('internet') ? 'Internet & Network' :
-                  description.toLowerCase().includes('water') || description.toLowerCase().includes('pipe') ? 'Plumbing' :
-                  description.toLowerCase().includes('electric') || description.toLowerCase().includes('spark') ? 'Electrical' : 'Infrastructure',
+          description.toLowerCase().includes('water') || description.toLowerCase().includes('pipe') ? 'Plumbing' :
+            description.toLowerCase().includes('electric') || description.toLowerCase().includes('spark') ? 'Electrical' : 'Infrastructure',
         severity: 'High',
         severityScore: 85,
         priority: 'High',
@@ -99,19 +89,23 @@ export default function StudentHome() {
   const handleConfirmSubmission = async () => {
     try {
       setIsSubmitting(true);
+      const cleanUrl = imageUrl.trim();
+
       const payload = {
         title: description.trim().slice(0, 60) + (description.length > 60 ? '...' : ''),
         description: description.trim(),
         category: aiReadbackData?.category || 'Other',
         severity: aiReadbackData?.severity || 'Medium',
         priority: aiReadbackData?.priority || 'Medium',
+        isAnonymous,
         location: {
           block: location,
           floor: '',
           room: '',
           description: location
         },
-        images: selectedImage ? [selectedImage] : []
+        image: cleanUrl || undefined,
+        images: cleanUrl ? [cleanUrl] : []
       };
 
       const res = await ProblemAPI.createProblem(payload);
@@ -128,7 +122,9 @@ export default function StudentHome() {
 
       // Reset form
       setDescription('');
-      setSelectedImage(null);
+      setImageUrl('');
+      setImagePreviewError(false);
+      setIsAnonymous(false);
 
       // Refresh real MongoDB data
       await refreshData();
@@ -159,7 +155,7 @@ export default function StudentHome() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 sm:py-10 space-y-8 animate-fadeIn">
-      
+
       {/* Page Header */}
       <div className="space-y-2 border-b border-slate-200 pb-6">
         <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full badge-ice text-xs font-semibold shadow-2xs">
@@ -275,7 +271,7 @@ export default function StudentHome() {
 
       {/* Main Report Form */}
       <form onSubmit={handleFormSubmit} className="glass-card p-6 sm:p-8 space-y-6">
-        
+
         {/* Problem Description */}
         <div className="space-y-2">
           <label htmlFor="problem-desc" className="block font-heading text-lg font-bold text-[#0F172A]">
@@ -322,72 +318,74 @@ export default function StudentHome() {
             </select>
           </div>
 
-          {/* Photo Upload with Sample Stock Evidence */}
+          {/* Image URL Input */}
           <div className="space-y-2">
-            <label className="block font-heading text-base font-bold text-[#0F172A]">
-              Photo Upload (Optional)
-            </label>
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <label className="cursor-pointer flex items-center space-x-2 px-3.5 py-2 bg-white/80 border border-slate-200 hover:border-[#1E2A78]/40 rounded-xl hover:bg-white text-xs text-slate-800 font-semibold transition-colors shadow-2xs backdrop-blur-md">
-                  <Camera className="w-4 h-4 text-slate-500" />
-                  <span>{selectedImage ? 'Change Photo' : 'Upload Custom Photo'}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                    className="hidden"
-                  />
-                </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="image-url-input" className="block font-heading text-base font-bold text-[#0F172A]">
+                Image URL (Optional)
+              </label>
+              {imageUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImageUrl('');
+                    setImagePreviewError(false);
+                  }}
+                  className="text-xs text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
 
-                {/* Quick Sample Real Campus Incident Photos */}
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=500&q=80")}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
-                  title="Attach sample Wi-Fi hardware photo"
-                >
-                  📡 Sample Wi-Fi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=500&q=80")}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
-                  title="Attach sample plumbing photo"
-                >
-                  💧 Sample Plumbing
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedImage("https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=80")}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white/60 hover:bg-white text-[11px] text-slate-700 font-medium transition-colors cursor-pointer"
-                  title="Attach sample breaker photo"
-                >
-                  ⚡ Sample Breaker
-                </button>
+            <div className="space-y-2.5">
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <Link2 className="w-4 h-4" />
+                </div>
+                <input
+                  type="url"
+                  id="image-url-input"
+                  value={imageUrl}
+                  onChange={(e) => {
+                    setImageUrl(e.target.value);
+                    setImagePreviewError(false);
+                  }}
+                  placeholder="Paste Unsplash image URL (e.g. https://images.unsplash.com/...)"
+                  className="w-full pl-10 pr-4 py-2.5 glass-input text-slate-900 text-sm placeholder:text-slate-400 transition-all"
+                />
               </div>
 
-              {/* Photo Attachment Preview Card */}
-              {selectedImage && (
-                <div className="p-2.5 rounded-xl bg-blue-50/60 border border-blue-200/80 flex items-center justify-between animate-fadeIn">
-                  <div className="flex items-center space-x-3">
-                    <img
-                      src={selectedImage}
-                      alt="Incident Evidence Preview"
-                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shadow-2xs"
-                    />
-                    <div>
-                      <p className="text-xs font-semibold text-slate-900">Incident Photo Attached ✓</p>
-                      <p className="text-[10px] text-slate-500">Will be analyzed by visual triage models</p>
-                    </div>
+              {/* Image Live Preview */}
+              {imageUrl.trim() && (
+                <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/90 animate-fadeIn space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
+                      Image Preview
+                    </span>
+                    {!imagePreviewError && (
+                      <span className="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                        ● Valid Preview
+                      </span>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedImage(null)}
-                    className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline px-2 py-1 cursor-pointer"
-                  >
-                    Remove
-                  </button>
+
+                  {imagePreviewError ? (
+                    <div className="py-2.5 px-3 bg-rose-50 rounded-lg border border-rose-200 text-rose-700 text-xs flex items-center gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
+                      <span>Unable to load image from this URL. Please verify the URL.</span>
+                    </div>
+                  ) : (
+                    <div className="relative rounded-lg overflow-hidden border border-slate-200 bg-white h-36 flex items-center justify-center shadow-2xs">
+                      <img
+                        src={imageUrl.trim()}
+                        alt="Report Evidence Preview"
+                        className="w-full h-full object-cover"
+                        onError={() => setImagePreviewError(true)}
+                        onLoad={() => setImagePreviewError(false)}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>

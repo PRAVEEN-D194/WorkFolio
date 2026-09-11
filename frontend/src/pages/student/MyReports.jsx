@@ -244,6 +244,41 @@ export default function MyReports() {
                   </div>
                 </div>
 
+                {/* Attached Photographic Evidence */}
+                {((selectedReport.images && selectedReport.images.length > 0) || selectedReport.image || selectedReport.image_url) && (
+                  <div className="bg-white/60 backdrop-blur-md p-4 rounded-xl border border-white/80 space-y-2.5 shadow-2xs">
+                    <span className="text-slate-500 block text-[11px] font-semibold uppercase tracking-wider">
+                      Attached Photographic Evidence
+                    </span>
+                    <div className="flex flex-wrap gap-3">
+                      {(selectedReport.images && selectedReport.images.length > 0
+                        ? selectedReport.images.map((img, idx) => (
+                            <div key={idx} className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 w-32 h-24 shadow-2xs">
+                              <img
+                                src={typeof img === 'string' ? img : img.url}
+                                alt={`Evidence ${idx + 1}`}
+                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer"
+                                onClick={() => window.open(typeof img === 'string' ? img : img.url, '_blank')}
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                              />
+                            </div>
+                          ))
+                        : [selectedReport.image || selectedReport.image_url].filter(Boolean).map((imgUrl, idx) => (
+                            <div key={idx} className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100 w-32 h-24 shadow-2xs">
+                              <img
+                                src={imgUrl}
+                                alt="Evidence"
+                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300 cursor-pointer"
+                                onClick={() => window.open(imgUrl, '_blank')}
+                                onError={(e) => { e.target.style.display = 'none'; }}
+                              />
+                            </div>
+                          ))
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* AI Synthesized Summary */}
                 {selectedReport.ai_summary && (
                   <div className="p-5 rounded-2xl bg-blue-50/40 backdrop-blur-md border border-blue-100/60 space-y-1.5">

@@ -292,6 +292,13 @@ export function formatProblemToReport(p) {
     p.severity === 'Medium' ? 70 : 45
   );
 
+  // Images extraction
+  const rawImages = p.images || (p.image ? [p.image] : []);
+  const formattedImages = Array.isArray(rawImages)
+    ? rawImages.map(img => typeof img === 'string' ? img : (img?.url || '')).filter(Boolean)
+    : [];
+  const primaryImage = formattedImages.length > 0 ? formattedImages[0] : (typeof p.image === 'string' ? p.image : null);
+
   return {
     _id: id,
     id: id,
@@ -317,7 +324,8 @@ export function formatProblemToReport(p) {
     ai_summary: p.aiAnalysis?.summary || p.ai_summary || p.description,
     aiAnalysis: p.aiAnalysis,
     updates: p.updates || [],
-    images: p.images || [],
+    images: formattedImages,
+    image: primaryImage,
     cluster_id: p.cluster_id || null,
     clusterTitle: p.clusterTitle || null,
     user_id: p.user_id || (p.reportedBy && (p.reportedBy._id || p.reportedBy.id)) || null
@@ -407,6 +415,7 @@ export function AppProvider({ children }) {
     } finally {
       setUser(null);
       setToken(null);
+      setReports([]);
       setCurrentRole('Student');
       notify('You have been logged out.', 'info');
     }
@@ -429,28 +438,29 @@ export function AppProvider({ children }) {
 
       // 2. Fetch Real Problems from Backend (if token is available)
       const activeToken = authService.getToken();
-      if (activeToken) {
+      const activeUser = user || authService.getUser();
+      if (activeToken && activeUser) {
         try {
+          const userRole = (activeUser.role || '').toLowerCase();
           let fetchedRaw = [];
 
-          try {
-            const res = await ReportAPI.getReports();
-            fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
-          } catch (rErr) {
-            // Handled below if staff access forbidden
-          }
-
-          // If empty or regular student, fetch user's reports
-          if (!fetchedRaw || fetchedRaw.length === 0) {
+          if (userRole === 'staff' || userRole === 'admin') {
+            try {
+              const res = await ReportAPI.getReports();
+              fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
+            } catch (rErr) {
+              console.warn('Reports fetch error for staff/admin:', rErr.message);
+            }
+          } else {
             try {
               const myRes = await ReportAPI.getMyReports();
               fetchedRaw = myRes.data?.data || myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
             } catch (mErr) {
-              // Non-blocking
+              console.warn('My reports fetch error for student:', mErr.message);
             }
           }
 
-          if (Array.isArray(fetchedRaw) && fetchedRaw.length > 0) {
+          if (Array.isArray(fetchedRaw)) {
             const formatted = fetchedRaw.map(formatProblemToReport).filter(Boolean);
             setReports(formatted);
           }

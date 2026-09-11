@@ -83,9 +83,13 @@ export default function CampusIssues() {
               {/* Photo Header */}
               <div className="h-40 relative overflow-hidden">
                 <img
-                  src={getCategoryThumbnail(cluster.category)}
+                  src={cluster.image || (Array.isArray(cluster.images) && cluster.images.length > 0 ? (typeof cluster.images[0] === 'string' ? cluster.images[0] : cluster.images[0]?.url) : null) || cluster.image_url || getCategoryThumbnail(cluster.category)}
                   alt=""
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = getCategoryThumbnail(cluster.category);
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
                 <div className="absolute top-3 left-3">

@@ -24,25 +24,14 @@ export default function StaffIssues() {
 
   const staffDept = currentUser?.dept || currentUser?.department || 'Maintenance';
 
-  // Filter reports assigned to this staff's department
-  const departmentReports = (reports || []).filter(r => {
-    const reportDept = (r.department_id || '').toLowerCase();
-    const myDept = staffDept.toLowerCase();
-    return reportDept === myDept ||
-           myDept.includes(reportDept) ||
-           reportDept.includes(myDept) ||
-           myDept.includes('maintenance') ||
-           reportDept.includes('maintenance') ||
-           reportDept.includes('electrical') ||
-           reportDept.includes('plumbing') ||
-           myDept === 'general';
-  });
+  // Backend strictly enforces staff isolation; reports contains only assigned tasks
+  const departmentReports = reports || [];
 
   const filteredIssues = departmentReports.filter(issue => {
     if (statusFilter !== 'All') {
       const s = (issue.status || '').toLowerCase();
       const f = statusFilter.toLowerCase();
-      if (f === 'pending') {
+      if (f === 'pending' || f === 'submitted' || f === 'reported') {
         if (s !== 'reported' && s !== 'submitted') return false;
       } else if (f === 'in progress') {
         if (s !== 'in progress' && s !== 'acknowledged' && s !== 'assigned' && s !== 'under review') return false;
@@ -87,9 +76,15 @@ export default function StaffIssues() {
     }
   };
 
-  const pendingCount = departmentReports.filter(r => r.status === 'Reported' || r.status === 'Submitted').length;
-  const activeCount = departmentReports.filter(r => r.status === 'In Progress' || r.status === 'Acknowledged' || r.status === 'Assigned').length;
-  const resolvedCount = departmentReports.filter(r => r.status === 'Resolved').length;
+  const pendingCount = departmentReports.filter(r => {
+    const s = (r.status || '').toLowerCase();
+    return s === 'submitted' || s === 'reported' || s === 'pending' || s === 'assigned';
+  }).length;
+  const activeCount = departmentReports.filter(r => {
+    const s = (r.status || '').toLowerCase();
+    return s === 'in progress' || s === 'acknowledged' || s === 'under review';
+  }).length;
+  const resolvedCount = departmentReports.filter(r => (r.status || '').toLowerCase() === 'resolved').length;
   const highPriorityCount = departmentReports.filter(r => (r.priority_score || 0) >= 80 || r.severity === 'Critical' || r.severity === 'High').length;
 
   return (
@@ -212,7 +207,7 @@ export default function StaffIssues() {
       ) : (
         <div className="space-y-4">
           {filteredIssues.map((issue) => {
-            const cluster = clusters.find(c => c.id === issue.cluster_id);
+            const cluster = (clusters || []).find(c => c.id === issue.cluster_id);
             const isUpdating = updatingId === (issue.id || issue._id);
 
             return (

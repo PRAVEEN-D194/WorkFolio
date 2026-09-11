@@ -56,18 +56,25 @@ export async function seedInitialData() {
       }
     }
 
-    // 3. Ensure initial seed staff user exists
-    const staffEmail = 'murugesan.staff@faculty.net';
-    let staffUser = await User.findOne({ email: staffEmail });
-    if (!staffUser) {
-      staffUser = await User.create({
-        name: 'Er. S. Murugesan',
-        email: staffEmail,
-        password: 'Staff@123',
-        role: 'staff',
-        department: 'Maintenance'
-      });
-      console.log(`  ✓ Default Staff created: ${staffEmail} (password: Staff@123)`);
+    // 3. Ensure initial seed staff users exist
+    const staffSeeds = [
+      { name: 'Er. S. Murugesan', email: 'murugesan.staff@faculty.net', role: 'staff', department: 'Maintenance' },
+      { name: 'Kavitha R', email: 'kavitha.staff@faculty.net', role: 'staff', department: 'IT Support' },
+      { name: 'Dr. K. Senthil', email: 'senthil.staff@faculty.net', role: 'staff', department: 'Electrical' }
+    ];
+
+    for (const s of staffSeeds) {
+      let staffUser = await User.findOne({ email: s.email });
+      if (!staffUser) {
+        await User.create({
+          name: s.name,
+          email: s.email,
+          password: 'password',
+          role: s.role,
+          department: s.department
+        });
+        console.log(`  ✓ Default Staff created: ${s.email} (password: password)`);
+      }
     }
 
     // 4. Ensure initial seed student user exists

@@ -17,7 +17,7 @@ import {
   User
 } from 'lucide-react';
 
-const STATUS_OPTIONS = ['Submitted', 'Acknowledged', 'In Progress', 'Resolved', 'Rejected'];
+const STATUS_OPTIONS = ['Submitted', 'Assigned', 'Acknowledged', 'In Progress', 'Resolved', 'Rejected'];
 
 export default function StaffReports() {
   const { currentUser, reports, clusters, refreshData, notify } = useApp();
@@ -28,19 +28,8 @@ export default function StaffReports() {
 
   const staffDept = currentUser?.dept || currentUser?.department || 'Maintenance';
 
-  // Filter reports assigned to this staff's department
-  const departmentReports = (reports || []).filter(r => {
-    const reportDept = (r.department_id || '').toLowerCase();
-    const myDept = staffDept.toLowerCase();
-    return reportDept === myDept ||
-           myDept.includes(reportDept) ||
-           reportDept.includes(myDept) ||
-           myDept.includes('maintenance') ||
-           reportDept.includes('maintenance') ||
-           reportDept.includes('electrical') ||
-           reportDept.includes('plumbing') ||
-           myDept === 'general';
-  });
+  // Backend strictly enforces staff isolation; reports contains only assigned tasks
+  const departmentReports = reports || [];
 
   const filteredReports = departmentReports.filter((r) => {
     if (statusFilter !== 'ALL') {
@@ -176,7 +165,7 @@ export default function StaffReports() {
             </thead>
             <tbody className="divide-y divide-slate-100/80">
               {filteredReports.map((report) => {
-                const cluster = clusters.find(c => c.id === report.cluster_id);
+                const cluster = (clusters || []).find(c => c.id === report.cluster_id);
                 const isUpdating = updatingId === (report.id || report._id);
 
                 return (

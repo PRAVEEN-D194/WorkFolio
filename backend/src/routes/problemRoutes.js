@@ -11,16 +11,16 @@ import {
   reopenProblem,
   likeProblem
 } from '../controllers/problemController.js';
-import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
-import { requireRole } from '../middleware/roleMiddleware.js';
+import { authenticateUser, requireRole, optionalAuth } from '../middleware/authMiddleware.js';
+import { upload } from '../middleware/uploadMiddleware.js';
 
 const router = Router();
 
 // 1. Preview AI analysis before submitting
 router.post('/analyze', optionalAuth, previewAnalysis);
 
-// 2. Student Problem Submission
-router.post('/', authenticateUser, requireRole('student', 'staff', 'admin'), createProblem);
+// 2. Student Problem Submission (supports multipart file uploads and JSON)
+router.post('/', authenticateUser, requireRole('student', 'staff', 'admin'), upload.any(), createProblem);
 
 // 3. Current User's Complaints History
 router.get('/my', authenticateUser, getMyProblems);
