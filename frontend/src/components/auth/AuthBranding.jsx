@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
+import {
+  ShieldCheck,
   CheckCircle2,
   Users,
   Wrench,
@@ -12,7 +12,7 @@ import {
 export default function AuthBranding() {
   return (
     <div className="relative h-full min-h-[620px] flex flex-col justify-between p-8 sm:p-10 lg:p-12 overflow-hidden text-white select-none">
-      
+
       {/* High-Resolution Collegiate Stock Photography Background */}
       <img
         src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80"
@@ -25,19 +25,19 @@ export default function AuthBranding() {
 
       {/* Header Section */}
       <div className="relative z-10 space-y-4 text-left">
-        
+
         {/* Institutional Badge */}
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold text-white shadow-2xs">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Chennai Institute of Technology</span>
-          <span className="text-white/40">•</span>
+          {/* <span>Chennai Institute of Technology</span> */}
+          {/* <span className="text-white/40">•</span> */}
           <span>WorkFolio</span>
         </div>
 
         <div className="space-y-2">
-          <Link 
-            to="/" 
-            className="flex items-center space-x-3 group cursor-pointer w-fit" 
+          <Link
+            to="/"
+            className="flex items-center space-x-3 group cursor-pointer w-fit"
             title="WorkFolio Home"
           >
             <img src="/logo.png" alt="WorkFolio" className="h-8 w-auto object-contain drop-shadow-sm group-hover:scale-105 transition-transform" />
@@ -58,12 +58,12 @@ export default function AuthBranding() {
 
       {/* Center Frosted Glass Community Testimonial & Metrics */}
       <div className="relative z-10 my-6 space-y-4 text-left max-w-sm">
-        
+
         {/* Floating Testimonial Card */}
         <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-lg space-y-2.5">
           <div className="flex items-center space-x-1 text-amber-300 text-xs">
             <span>★★★★★</span>
-            <span className="text-white/80 text-[11px] font-semibold ml-1.5">Official CIT System</span>
+            <span className="text-white/80 text-[11px] font-semibold ml-1.5">Official System</span>
           </div>
           <p className="text-xs text-white/90 leading-relaxed italic">
             "Report campus problems in under 30 seconds. No lost paperwork, no ignored complaints — every ticket is publicly tracked to resolution."
@@ -105,9 +105,9 @@ export default function AuthBranding() {
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span>System Status: <strong className="text-white">Active (8 Zones)</strong></span>
         </div>
-        <div className="text-[11px] text-slate-400">
+        {/* <div className="text-[11px] text-slate-400">
           CIT Chennai v1.0
-        </div>
+        </div> */}
       </div>
 
     </div>
