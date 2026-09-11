@@ -96,10 +96,10 @@ export default function Navbar() {
 
         {/* Brand Logo: Clean Modern Typography with the new WorkFolio Logo Mark */}
         <div className="flex items-center space-x-3">
-          <Link 
-            to="/" 
+          <Link
+            to="/"
             onClick={() => setMobileMenuOpen(false)}
-            className="flex items-center space-x-2.5 group cursor-pointer" 
+            className="flex items-center space-x-2.5 group cursor-pointer"
             title="WorkFolio Home"
           >
             <img
@@ -121,11 +121,10 @@ export default function Navbar() {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all ${
-                  isActive
+                className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-medium transition-all ${isActive
                     ? 'bg-[#1E2A78] text-white shadow-xs font-semibold'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-blue-50/70'
-                }`}
+                  }`}
               >
                 {link.label}
               </Link>
@@ -234,11 +233,10 @@ export default function Navbar() {
                 key={link.path}
                 to={link.path}
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2 text-sm font-medium rounded-xl transition-all ${
-                  isActive
+                className={`px-4 py-2 text-sm font-medium rounded-xl transition-all ${isActive
                     ? 'bg-[#1E2A78] text-white font-semibold'
                     : 'text-slate-700 hover:bg-blue-50/70'
-                }`}
+                  }`}
               >
                 {link.label}
               </Link>

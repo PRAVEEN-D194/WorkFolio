@@ -15,6 +15,7 @@ class DataStore {
     this.users = [];
     this.reports = [];
     this.clusters = [];
+    this.likes = [];
     this.embeddings = {}; // report_id -> vector array
     this.statusHistory = [];
     this.departments = DEPARTMENTS;
@@ -29,6 +30,7 @@ class DataStore {
         this.users = data.users || [];
         this.reports = data.reports || [];
         this.clusters = data.clusters || [];
+        this.likes = data.likes || [];
         this.embeddings = data.embeddings || {};
         this.statusHistory = data.statusHistory || [];
         this.departments = data.departments || DEPARTMENTS;
@@ -94,6 +96,7 @@ class DataStore {
         users: this.users,
         reports: this.reports,
         clusters: this.clusters,
+        likes: this.likes,
         embeddings: this.embeddings,
         statusHistory: this.statusHistory,
         departments: this.departments
@@ -105,6 +108,7 @@ class DataStore {
   }
 
   seedDefaults() {
+    this.likes = [];
     // 1. Seed Users
     const defaultPasswordHash = hashPassword('demo123');
     const adminUser = {
@@ -664,10 +668,73 @@ class DataStore {
     return targetCluster;
   }
 
-  upvoteCluster(clusterId) {
+  hasUserLiked(reportId, userId) {
+    if (!reportId || !userId) return false;
+    const rId = String(reportId).trim();
+    const uId = String(userId).trim();
+    return this.likes.some(like => String(like.reportId).trim() === rId && String(like.userId).trim() === uId);
+  }
+
+  getUserLikedReportIds(userId) {
+    if (!userId) return [];
+    const uId = String(userId).trim();
+    return this.likes.filter(like => String(like.userId).trim() === uId).map(like => like.reportId);
+  }
+
+  addLike(reportId, userId) {
+    if (!reportId || !userId) {
+      return { success: false, error: 'Report ID and User ID are required.' };
+    }
+    const rId = String(reportId).trim();
+    const uId = String(userId).trim();
+
+    if (this.hasUserLiked(rId, uId)) {
+      return { success: false, alreadyLiked: true };
+    }
+
+    const newLike = {
+      id: `like-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      reportId: rId,
+      userId: uId,
+      createdAt: new Date().toISOString()
+    };
+    this.likes.push(newLike);
+
+    const cluster = this.clusters.find(c => c.id === rId);
+    if (cluster) {
+      cluster.impact_votes = (cluster.impact_votes || 1) + 1;
+      const newP = calculatePriorityScore({
+        severity: cluster.priorityBreakdown?.severity || 85,
+        reportCount: cluster.report_count,
+        impactVotes: cluster.impact_votes,
+        createdAt: cluster.created_at,
+        previousIncidents: cluster.previous_incidents_count || 0
+      });
+      cluster.priority_score = newP.priorityScore;
+      cluster.priorityBreakdown = newP;
+    }
+
+    const report = this.reports.find(r => r.id === rId);
+    if (report) {
+      report.impact_votes = (report.impact_votes || 1) + 1;
+    }
+
+    this.save();
+    return { success: true, alreadyLiked: false, like: newLike, cluster, report };
+  }
+
+  upvoteCluster(clusterId, userId = null) {
     const cluster = this.clusters.find(c => c.id === clusterId);
     if (!cluster) return null;
     
+    if (userId) {
+      const likeRes = this.addLike(clusterId, userId);
+      if (likeRes.alreadyLiked) {
+        return { cluster, alreadyLiked: true };
+      }
+      return { cluster: this.clusters.find(c => c.id === clusterId), alreadyLiked: false };
+    }
+
     cluster.impact_votes = (cluster.impact_votes || 1) + 1;
     const newP = calculatePriorityScore({
       severity: cluster.priorityBreakdown?.severity || 85,
@@ -679,7 +746,7 @@ class DataStore {
     cluster.priority_score = newP.priorityScore;
     cluster.priorityBreakdown = newP;
     this.save();
-    return cluster;
+    return { cluster, alreadyLiked: false };
   }
 
   getDepartmentStats() {

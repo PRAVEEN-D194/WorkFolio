@@ -8,7 +8,8 @@ import {
   updateProblemStatus,
   assignStaff,
   assignDepartment,
-  reopenProblem
+  reopenProblem,
+  likeProblem
 } from '../controllers/problemController.js';
 import { authenticateUser, optionalAuth } from '../middleware/authMiddleware.js';
 import { requireRole } from '../middleware/roleMiddleware.js';
@@ -33,14 +34,19 @@ router.get('/:id', authenticateUser, getProblemById);
 // 6. Reopen Problem
 router.put('/:id/reopen', authenticateUser, reopenProblem);
 
-// 7. Staff/Admin Status Updates
+// 7. Like Problem / Report
+router.post('/:id/like', authenticateUser, likeProblem);
+router.post('/:id/upvote', authenticateUser, likeProblem);
+
+// 8. Staff/Admin Status Updates
 router.put('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
 router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
 
-// 8. Staff/Admin Staff Assignment
+// 9. Staff/Admin Staff Assignment
 router.put('/:id/assign', authenticateUser, requireRole('staff', 'admin'), assignStaff);
 
-// 9. Admin Department Assignment
+// 10. Admin Department Assignment
 router.put('/:id/department', authenticateUser, requireRole('admin'), assignDepartment);
 
 export default router;
+

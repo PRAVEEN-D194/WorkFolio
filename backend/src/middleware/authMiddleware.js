@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import { verifyToken } from '../utils/security.js';
 import { store } from '../db/store.js';
@@ -35,7 +36,9 @@ export const authenticateUser = async (req, res, next) => {
     let user = null;
     if (User.db && User.db.readyState === 1) {
       try {
-        user = await User.findById(decoded.id).select('-password');
+        if (decoded.id && mongoose.Types.ObjectId.isValid(decoded.id)) {
+          user = await User.findById(decoded.id).select('-password');
+        }
         if (!user && decoded.email) {
           user = await User.findOne({ email: decoded.email.toLowerCase() }).select('-password');
         }
@@ -93,12 +96,42 @@ export const optionalAuth = async (req, res, next) => {
     let token = null;
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
       token = req.headers.authorization.split(' ')[1];
+    } else if (req.cookies && req.cookies.token) {
+      token = req.cookies.token;
     }
 
     if (token) {
       const decoded = verifyToken(token);
       if (decoded && decoded.id) {
-        const user = await User.findById(decoded.id).select('-password');
+        let user = null;
+        if (User.db && User.db.readyState === 1) {
+          try {
+            if (decoded.id && mongoose.Types.ObjectId.isValid(decoded.id)) {
+              user = await User.findById(decoded.id).select('-password');
+            }
+            if (!user && decoded.email) {
+              user = await User.findOne({ email: decoded.email.toLowerCase() }).select('-password');
+            }
+          } catch (e) {
+            // fallback below
+          }
+        }
+
+        if (!user) {
+          const storeUser = store.getUserById(decoded.id) || (decoded.email ? store.getUserByEmail(decoded.email) : null);
+          if (storeUser) {
+            user = {
+              _id: storeUser.id,
+              id: storeUser.id,
+              name: storeUser.name,
+              email: storeUser.email,
+              role: storeUser.role ? storeUser.role.toLowerCase() : 'student',
+              department: storeUser.department || '',
+              isActive: true
+            };
+          }
+        }
+
         if (user && user.isActive) {
           req.user = user;
         }
@@ -111,3 +144,5 @@ export const optionalAuth = async (req, res, next) => {
 };
 
 export default authenticateUser;
+
+

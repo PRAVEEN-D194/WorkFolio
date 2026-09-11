@@ -444,7 +444,10 @@ export function AppProvider({ children }) {
     try {
       setLoading(true);
 
-      // 1. Fetch Clusters
+      // Ensure active token is present so backend identifies the user
+      await ensureSession();
+
+      // 1. Fetch Clusters (with MongoDB like status attached)
       try {
         const clusterRes = await ClusterAPI.getClusters();
         const incomingClusters = clusterRes.data?.clusters || (Array.isArray(clusterRes.data) ? clusterRes.data : []);
@@ -454,6 +457,7 @@ export function AppProvider({ children }) {
       } catch (cErr) {
         // Clusters optional
       }
+
 
       // 2. Fetch Real Problems from Backend
       try {

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../../context/AppContext';
 import { ClusterAPI } from '../../services/api';
 import PriorityBadge from '../../components/PriorityBadge';
-import { ThumbsUp, MapPin, Building, Layers, Sparkles } from 'lucide-react';
+import { ThumbsUp, MapPin, Building, Layers, Sparkles, Check } from 'lucide-react';
 
 const getCategoryThumbnail = (category = '') => {
   const cat = (category || '').toLowerCase();
@@ -19,15 +19,34 @@ const getCategoryThumbnail = (category = '') => {
 };
 
 export default function CampusIssues() {
-  const { clusters, refreshData, notify } = useApp();
+  const { clusters, refreshData, notify, currentUser } = useApp();
+  const [locallyLiked, setLocallyLiked] = useState({});
+  const [submittingId, setSubmittingId] = useState(null);
 
-  const handleUpvote = async (clusterId) => {
+  // Dynamically load freshest MongoDB state every time Campus Hotspots mounts / refreshes
+  useEffect(() => {
+    refreshData();
+  }, []);
+
+
+  const handleLike = async (clusterId) => {
+    if (submittingId || locallyLiked[clusterId]) return;
+
+    setSubmittingId(clusterId);
     try {
-      await ClusterAPI.upvoteCluster(clusterId);
+      const response = await ClusterAPI.upvoteCluster(clusterId);
+      setLocallyLiked(prev => ({ ...prev, [clusterId]: true }));
       await refreshData();
-      notify('Impact vote registered. Priority score recalculated!', 'success');
+      notify('Like recorded! Institutional priority score recalculated.', 'success');
     } catch (err) {
-      notify('Vote recorded locally.', 'success');
+      if (err.response?.data?.alreadyLiked) {
+        setLocallyLiked(prev => ({ ...prev, [clusterId]: true }));
+        notify('You have already liked this report.', 'warning');
+      } else {
+        notify(err.response?.data?.message || 'Failed to record like.', 'error');
+      }
+    } finally {
+      setSubmittingId(null);
     }
   };
 
@@ -44,13 +63,18 @@ export default function CampusIssues() {
           Active Campus Issue Hotspots
         </h1>
         <p className="text-slate-500 text-sm max-w-3xl">
-          Recurring infrastructure issues clustered automatically by semantic AI. Vote to escalate institutional priority score.
+          Recurring infrastructure issues clustered automatically by semantic AI. Students can like hotspots to escalate institutional priority score (maximum 1 like per report).
         </p>
       </div>
 
       {/* Cluster Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
         {(clusters || []).map((cluster) => {
+          const isLiked = Boolean(cluster.isLikedByCurrentUser ?? cluster.hasLiked ?? locallyLiked[cluster.id]);
+          const likeCount = cluster.likeCount ?? cluster.impact_votes ?? 1;
+          const isSubmitting = submittingId === cluster.id;
+
+
           return (
             <div
               key={cluster.id}
@@ -84,50 +108,64 @@ export default function CampusIssues() {
               <div className="p-5 sm:p-6 space-y-3.5 flex-1 flex flex-col justify-between">
                 <div className="space-y-2">
 
-                {/* Title */}
-                <h2 className="font-heading text-xl font-bold text-[#0F172A] tracking-tight leading-snug">
-                  {cluster.title}
-                </h2>
+                  {/* Title */}
+                  <h2 className="font-heading text-xl font-bold text-[#0F172A] tracking-tight leading-snug">
+                    {cluster.title}
+                  </h2>
 
-                {/* Info Metadata */}
-                <div className="space-y-2 text-xs text-slate-500 pt-1">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-3.5 h-3.5 text-[#1E2A78]" />
-                    <span>Location: <strong className="text-slate-800 font-semibold">{cluster.location}</strong></span>
+                  {/* Info Metadata */}
+                  <div className="space-y-2 text-xs text-slate-500 pt-1">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-[#1E2A78]" />
+                      <span>Location: <strong className="text-slate-800 font-semibold">{cluster.location}</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Building className="w-3.5 h-3.5 text-[#1E2A78]" />
+                      <span>Assigned Dept: <strong className="text-slate-800 font-semibold">{cluster.department_id}</strong></span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Layers className="w-3.5 h-3.5 text-[#1E2A78]" />
+                      <span>Unified Reports: <strong className="text-[#1E2A78] font-bold">{cluster.report_count}</strong></span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Building className="w-3.5 h-3.5 text-[#1E2A78]" />
-                    <span>Assigned Dept: <strong className="text-slate-800 font-semibold">{cluster.department_id}</strong></span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Layers className="w-3.5 h-3.5 text-[#1E2A78]" />
-                    <span>Unified Reports: <strong className="text-[#1E2A78] font-bold">{cluster.report_count}</strong></span>
-                  </div>
+
+                  {/* Operational Notes */}
+                  {cluster.operational_notes && (
+                    <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
+                      {cluster.operational_notes}
+                    </p>
+                  )}
+
                 </div>
 
-                {/* Operational Notes */}
-                {cluster.operational_notes && (
-                  <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200 leading-relaxed">
-                    {cluster.operational_notes}
-                  </p>
-                )}
-
-              </div>
-
-                {/* Action Button: "I have this problem too" */}
+                {/* Action Section: Like Count and Like / Liked Button */}
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
                   <span className="text-xs text-slate-500">
-                    Impact votes: <strong className="text-slate-900 font-bold">{cluster.impact_votes || 1}</strong>
+                    Likes: <strong className="text-slate-900 font-bold">{likeCount}</strong>
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => handleUpvote(cluster.id)}
-                    className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 hover:border-[#1E2A78] hover:bg-[#1E2A78] hover:text-white flex items-center space-x-1.5 transition-all shadow-2xs text-[#1E2A78] cursor-pointer"
-                  >
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                    <span>I have this too</span>
-                  </button>
+
+                  {isLiked ? (
+                    <button
+                      type="button"
+                      disabled={true}
+                      className="px-4 py-2 text-xs font-bold rounded-full bg-[#1E2A78] text-white border border-[#1E2A78] flex items-center space-x-1.5 shadow-2xs cursor-default transition-all"
+                      title="You have already liked this report"
+                    >
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <span>Liked</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => handleLike(cluster.id)}
+                      className="px-4 py-2 text-xs font-semibold rounded-full bg-white border border-slate-200 hover:border-[#1E2A78] hover:bg-[#1E2A78] hover:text-white flex items-center space-x-1.5 transition-all shadow-2xs text-[#1E2A78] cursor-pointer disabled:opacity-50"
+                    >
+                      <ThumbsUp className="w-3.5 h-3.5" />
+                      <span>{isSubmitting ? 'Liking...' : 'Like'}</span>
+                    </button>
+                  )}
                 </div>
 
               </div>
@@ -139,3 +177,4 @@ export default function CampusIssues() {
     </div>
   );
 }
+

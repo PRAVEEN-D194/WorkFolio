@@ -26,7 +26,11 @@ router.get('/', authenticateUser, requireRole('staff', 'admin'), getReports);
 // Authenticated users can view specific report detail
 router.get('/:id', authenticateUser, getReportById);
 
-import { updateProblemStatus } from '../controllers/problemController.js';
+import { updateProblemStatus, likeProblem } from '../controllers/problemController.js';
+
+// Like Report
+router.post('/:id/like', authenticateUser, likeProblem);
+router.post('/:id/upvote', authenticateUser, likeProblem);
 
 // Staff and Admin can update status
 router.put('/:id/status', authenticateUser, requireRole('staff', 'admin'), updateProblemStatus);
@@ -36,3 +40,4 @@ router.patch('/:id/status', authenticateUser, requireRole('staff', 'admin'), upd
 router.post('/:id/split', authenticateUser, requireRole('admin'), splitReport);
 
 export default router;
+

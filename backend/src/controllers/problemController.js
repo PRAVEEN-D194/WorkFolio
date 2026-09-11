@@ -3,6 +3,7 @@ import Problem, { PROBLEM_STATUSES, PROBLEM_CATEGORIES, PROBLEM_SEVERITIES, PROB
 import Department from '../models/Department.js';
 import User from '../models/User.js';
 import ProblemUpdate from '../models/ProblemUpdate.js';
+import Like from '../models/Like.js';
 import { analyzeProblemAI, CATEGORY_DEPARTMENT_MAP } from '../services/aiService.js';
 import {
   notifyProblemSubmitted,
@@ -1046,6 +1047,86 @@ export const reopenProblem = async (req, res, next) => {
   }
 };
 
+/**
+ * Like Problem / Report endpoint
+ * Enforces strictly 1 like per student per report
+ */
+export const likeProblem = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user ? String(req.user._id || req.user.id || req.user.email) : null;
+
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Authentication required to like a report.'
+      });
+    }
+
+    // 1. Check MongoDB if connected
+    let alreadyLikedInDB = false;
+    if (Like.db && Like.db.readyState === 1) {
+      try {
+        const existingLike = await Like.findOne({ reportId: String(id), userId: String(userId) });
+        if (existingLike) {
+          alreadyLikedInDB = true;
+        }
+      } catch (dbErr) {
+        // Fallback
+      }
+    }
+
+    // 2. Check store
+    const alreadyLikedInStore = store.hasUserLiked(id, userId);
+
+    if (alreadyLikedInDB || alreadyLikedInStore) {
+      return res.status(400).json({
+        success: false,
+        alreadyLiked: true,
+        message: 'You have already liked this report. Maximum one like per student is permitted.'
+      });
+    }
+
+    // 3. Persist to MongoDB
+    if (Like.db && Like.db.readyState === 1) {
+      try {
+        await Like.create({ reportId: String(id), userId: String(userId) });
+      } catch (dbErr) {
+        if (dbErr.code === 11000) {
+          return res.status(400).json({
+            success: false,
+            alreadyLiked: true,
+            message: 'You have already liked this report.'
+          });
+        }
+      }
+    }
+
+    // 4. Record in store
+    const likeRes = store.addLike(id, userId);
+    if (likeRes.alreadyLiked) {
+      return res.status(400).json({
+        success: false,
+        alreadyLiked: true,
+        message: 'You have already liked this report.'
+      });
+    }
+
+    const currentCount = likeRes.cluster?.impact_votes || likeRes.report?.impact_votes || 1;
+    return res.json({
+      success: true,
+      message: 'Like recorded successfully.',
+      hasLiked: true,
+      isLikedByCurrentUser: true,
+      likeCount: currentCount,
+      impactVotes: currentCount
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 export const problemController = {
   previewAnalysis,
   createProblem,
@@ -1055,7 +1136,9 @@ export const problemController = {
   updateProblemStatus,
   assignStaff,
   assignDepartment,
-  reopenProblem
+  reopenProblem,
+  likeProblem
 };
 
 export default problemController;
+

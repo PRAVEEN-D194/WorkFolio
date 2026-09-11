@@ -61,15 +61,19 @@ export const ReportAPI = {
   getMyReports: (params) => api.get('/problems/my', { params }),
   getReportById: (id) => api.get(`/problems/${id}`),
   updateStatus: (id, data) => api.put(`/problems/${id}/status`, data),
-  splitReport: (id, data) => api.post(`/reports/${id}/split`, data)
+  splitReport: (id, data) => api.post(`/reports/${id}/split`, data),
+  likeReport: (id) => api.post(`/problems/${id}/like`)
 };
 
 export const ClusterAPI = {
   getClusters: (params) => api.get('/clusters', { params }),
   getClusterById: (id) => api.get(`/clusters/${id}`),
   mergeClusters: (id, data) => api.post(`/clusters/${id}/merge`, data),
-  upvoteCluster: (id) => api.post(`/clusters/${id}/upvote`)
+  upvoteCluster: (id) => api.post(`/clusters/${id}/upvote`),
+  likeCluster: (id) => api.post(`/clusters/${id}/like`),
+  getMyLikes: () => api.get('/clusters/my-likes')
 };
+
 
 export const AnalyticsAPI = {
   getAnalytics: () => api.get('/admin/dashboard')
