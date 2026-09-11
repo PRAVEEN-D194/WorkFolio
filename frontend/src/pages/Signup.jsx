@@ -6,8 +6,9 @@ import AuthInput from '../components/auth/AuthInput';
 import PasswordInput from '../components/auth/PasswordInput';
 import { useApp } from '../context/AppContext';
 
-// Strictly validate official Chennai Institute of Technology domain
-const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
+// Role-based email validation regexes
+const STUDENT_EMAIL_REGEX = /^[^\s@]+@student\.net$/i;
+const FACULTY_EMAIL_REGEX = /^[^\s@]+@faculty\.net$/i;
 
 export default function Signup() {
   const { signup, notify } = useApp();
@@ -53,8 +54,10 @@ export default function Signup() {
       case 'email':
         if (!value.trim()) {
           error = 'Email address is required.';
-        } else if (!COLLEGE_EMAIL_REGEX.test(value.trim())) {
-          error = 'Please use your official college email address (@citchennai.net).';
+        } else if (allValues.role === 'Student' && !STUDENT_EMAIL_REGEX.test(value.trim())) {
+          error = 'Please use your student email address ending with @student.net';
+        } else if (allValues.role === 'Staff' && !FACULTY_EMAIL_REGEX.test(value.trim())) {
+          error = 'Please use your faculty email address ending with @faculty.net';
         }
         break;
       case 'password':
@@ -75,6 +78,15 @@ export default function Signup() {
         break;
     }
     return error;
+  };
+
+  const handleRoleChange = (newRole) => {
+    const nextFormData = { ...formData, role: newRole };
+    setFormData(nextFormData);
+    if (formData.email) {
+      const emailErr = validateField('email', formData.email, nextFormData);
+      setErrors(prev => ({ ...prev, email: emailErr }));
+    }
   };
 
   const handleChange = (e) => {
@@ -159,7 +171,7 @@ export default function Signup() {
             Create Your Account
           </h2>
           <p className="typography-card-desc text-xs sm:text-sm text-ink-muted">
-            Join the CIT Chennai campus intelligence network.
+            Join the campus intelligence network.
           </p>
         </div>
 
@@ -196,7 +208,7 @@ export default function Signup() {
             <div className="grid grid-cols-2 gap-2 p-1 bg-surface border border-border rounded-input">
               <button
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, role: 'Student' }))}
+                onClick={() => handleRoleChange('Student')}
                 className={`py-2 px-3 text-xs font-medium rounded-input transition-all cursor-pointer flex items-center justify-center space-x-1.5 ${
                   formData.role === 'Student'
                     ? 'bg-accent text-white shadow-xs font-semibold'
@@ -209,7 +221,7 @@ export default function Signup() {
 
               <button
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, role: 'Staff' }))}
+                onClick={() => handleRoleChange('Staff')}
                 className={`py-2 px-3 text-xs font-medium rounded-input transition-all cursor-pointer flex items-center justify-center space-x-1.5 ${
                   formData.role === 'Staff'
                     ? 'bg-accent text-white shadow-xs font-semibold'
@@ -246,15 +258,15 @@ export default function Signup() {
             id="email"
             name="email"
             type="email"
-            label="College Email Address"
-            placeholder="e.g. name.it2025@citchennai.net"
+            label={formData.role === 'Student' ? 'Student Email Address' : 'Faculty / Staff Email Address'}
+            placeholder={formData.role === 'Student' ? 'e.g. name@student.net' : 'e.g. name@faculty.net'}
             value={formData.email}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.email}
             icon={Mail}
             required
-            helperText="Use your official college email (@citchennai.net)"
+            helperText={formData.role === 'Student' ? 'Must end with @student.net' : 'Must end with @faculty.net'}
             autoComplete="email"
             disabled={isLoading || isSuccess}
           />

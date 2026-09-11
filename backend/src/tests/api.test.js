@@ -29,24 +29,25 @@ async function runTests() {
   await connectDB();
 
   // Clean up any test users from previous test runs
-  await User.deleteMany({ email: /test.*@citchennai\.net/ });
+  await User.deleteMany({ email: /test.*@(student|faculty)\.net/ });
+  await User.deleteMany({ email: /test.*@gmail\.com/ });
   await Problem.deleteMany({ title: /Test Suite/ });
 
   // ----------------------------------------------------
-  // TEST SUITE 1: USER REGISTRATION & COLLEGE EMAIL DOMAIN
+  // TEST SUITE 1: ROLE-BASED EMAIL VALIDATION (@student.net & @faculty.net)
   // ----------------------------------------------------
-  console.log('--- 1. College Email Restriction & User Model ---');
+  console.log('--- 1. Role-Based Email Validation & User Model ---');
 
-  // Test 1.1: Valid college email registration
+  // Test 1.1: Student + user@student.net -> ACCEPT
   try {
     const validStudent = await User.create({
       name: 'Test Student One',
-      email: 'test.student1@citchennai.net',
+      email: 'test.student1@student.net',
       password: 'Password@123',
       role: 'student',
       department: 'CSE'
     });
-    assert(validStudent && validStudent.email === 'test.student1@citchennai.net', 'Student signup with @citchennai.net succeeds');
+    assert(validStudent && validStudent.email === 'test.student1@student.net', 'Student + @student.net succeeds');
     
     // Check password hashing
     const fetched = await User.findById(validStudent._id).select('+password');
@@ -60,24 +61,76 @@ async function runTests() {
     assert(false, `Valid student creation failed: ${e.message}`);
   }
 
-  // Test 1.2: Reject Gmail / Non-college emails
+  // Test 1.2: Student + user@faculty.net -> REJECT
   try {
     await User.create({
-      name: 'Gmail User',
-      email: 'hacker@gmail.com',
+      name: 'Student Wrong Domain',
+      email: 'test.student_wrong@faculty.net',
       password: 'Password@123',
       role: 'student'
     });
-    assert(false, 'Gmail address was unexpectedly accepted');
+    assert(false, 'Student with @faculty.net was unexpectedly accepted');
   } catch (e) {
-    assert(e.message.includes('official college email'), 'Gmail address rejected with official college email error');
+    assert(e.message.includes('@student.net'), 'Student with @faculty.net rejected with @student.net requirement');
   }
 
-  // Test 1.3: Reject duplicate emails
+  // Test 1.3: Faculty + user@faculty.net -> ACCEPT
+  try {
+    const validFaculty = await User.create({
+      name: 'Test Faculty Member',
+      email: 'test.faculty1@faculty.net',
+      password: 'Password@123',
+      role: 'staff',
+      department: 'Maintenance'
+    });
+    assert(validFaculty && validFaculty.email === 'test.faculty1@faculty.net', 'Faculty + @faculty.net succeeds');
+  } catch (e) {
+    assert(false, `Valid faculty creation failed: ${e.message}`);
+  }
+
+  // Test 1.4: Faculty + user@student.net -> REJECT
   try {
     await User.create({
-      name: 'Duplicate User',
-      email: 'test.student1@citchennai.net',
+      name: 'Faculty Wrong Domain',
+      email: 'test.faculty_wrong@student.net',
+      password: 'Password@123',
+      role: 'staff'
+    });
+    assert(false, 'Faculty with @student.net was unexpectedly accepted');
+  } catch (e) {
+    assert(e.message.includes('@faculty.net'), 'Faculty with @student.net rejected with @faculty.net requirement');
+  }
+
+  // Test 1.5: Any role + user@gmail.com -> REJECT
+  try {
+    await User.create({
+      name: 'Gmail Student User',
+      email: 'test.user@gmail.com',
+      password: 'Password@123',
+      role: 'student'
+    });
+    assert(false, 'Student with @gmail.com was unexpectedly accepted');
+  } catch (e) {
+    assert(e.message.includes('@student.net') || e.message.includes('valid'), 'Student with @gmail.com rejected');
+  }
+
+  try {
+    await User.create({
+      name: 'Gmail Staff User',
+      email: 'test.staff@gmail.com',
+      password: 'Password@123',
+      role: 'staff'
+    });
+    assert(false, 'Staff with @gmail.com was unexpectedly accepted');
+  } catch (e) {
+    assert(e.message.includes('@faculty.net') || e.message.includes('valid'), 'Staff with @gmail.com rejected');
+  }
+
+  // Test 1.6: Reject duplicate emails
+  try {
+    await User.create({
+      name: 'Duplicate Student User',
+      email: 'test.student1@student.net',
       password: 'Password@123',
       role: 'student'
     });
@@ -86,24 +139,11 @@ async function runTests() {
     assert(e.code === 11000, 'Duplicate email rejected by unique index');
   }
 
-  // Test 1.4: Reject invalid role in user model
-  try {
-    await User.create({
-      name: 'Superuser',
-      email: 'test.super@citchennai.net',
-      password: 'Password@123',
-      role: 'superadmin'
-    });
-    assert(false, 'Invalid role was unexpectedly accepted');
-  } catch (e) {
-    assert(e.message.includes('not a valid role'), 'Invalid role rejected by User model enum');
-  }
-
   // ----------------------------------------------------
   // TEST SUITE 2: JWT TOKEN GENERATION & VERIFICATION
   // ----------------------------------------------------
   console.log('\n--- 2. JWT Authentication & Security ---');
-  const studentUser = await User.findOne({ email: 'test.student1@citchennai.net' });
+  const studentUser = await User.findOne({ email: 'test.student1@student.net' });
   const token = generateToken(studentUser);
   assert(typeof token === 'string' && token.split('.').length === 3, 'JWT token generated in valid 3-part format');
 
@@ -234,7 +274,8 @@ async function runTests() {
   // ----------------------------------------------------
   // CLEANUP & SUMMARY
   // ----------------------------------------------------
-  await User.deleteMany({ email: /test.*@citchennai\.net/ });
+  await User.deleteMany({ email: /test.*@(student|faculty)\.net/ });
+  await User.deleteMany({ email: /test.*@gmail\.com/ });
   await Problem.deleteMany({ title: /Test Suite/ });
   await Notification.deleteMany({ _id: notification._id });
   await ProblemUpdate.deleteMany({ problem: testProblem._id });

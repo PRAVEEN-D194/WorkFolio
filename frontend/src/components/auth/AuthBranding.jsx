@@ -29,8 +29,8 @@ export default function AuthBranding() {
         {/* Institutional Badge */}
         <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-semibold text-white shadow-2xs">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          {/* <span>Chennai Institute of Technology</span> */}
-          {/* <span className="text-white/40">•</span> */}
+          <span>Campus Portal</span>
+          <span className="text-white/40">•</span>
           <span>WorkFolio</span>
         </div>
 
@@ -105,9 +105,9 @@ export default function AuthBranding() {
           <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span>System Status: <strong className="text-white">Active (8 Zones)</strong></span>
         </div>
-        {/* <div className="text-[11px] text-slate-400">
-          CIT Chennai v1.0
-        </div> */}
+        <div className="text-[11px] text-slate-400">
+          Campus v2.4
+        </div>
       </div>
 
     </div>

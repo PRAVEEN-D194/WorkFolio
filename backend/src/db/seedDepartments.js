@@ -41,7 +41,7 @@ export async function seedInitialData() {
     }
 
     // 2. Ensure initial seed admin user exists for testing/setup
-    const adminEmails = ['admin@citchennai.net', 'praveen.admin@citchennai.net'];
+    const adminEmails = ['admin@faculty.net', 'praveen.admin@faculty.net'];
     for (const email of adminEmails) {
       let adminUser = await User.findOne({ email });
       if (!adminUser) {
@@ -57,7 +57,7 @@ export async function seedInitialData() {
     }
 
     // 3. Ensure initial seed staff user exists
-    const staffEmail = 'murugesan.staff@citchennai.net';
+    const staffEmail = 'murugesan.staff@faculty.net';
     let staffUser = await User.findOne({ email: staffEmail });
     if (!staffUser) {
       staffUser = await User.create({
@@ -71,7 +71,7 @@ export async function seedInitialData() {
     }
 
     // 4. Ensure initial seed student user exists
-    const studentEmail = 'praveen.student@citchennai.net';
+    const studentEmail = 'praveen.student@student.net';
     let studentUser = await User.findOne({ email: studentEmail });
     if (!studentUser) {
       studentUser = await User.create({

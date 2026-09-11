@@ -7,8 +7,8 @@ import PasswordInput from '../components/auth/PasswordInput';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import { useApp } from '../context/AppContext';
 
-// Strictly validate official Chennai Institute of Technology domain
-const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
+// Generic college email validation regex
+const COLLEGE_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
 
 // Official demo personas with real stock photography avatars
 const PERSONAS = [
@@ -17,7 +17,7 @@ const PERSONAS = [
     name: 'Praveen M.',
     title: 'Student Representative',
     dept: 'IV Year CSE',
-    email: 'praveen.student@citchennai.net',
+    email: 'praveen.student@student.net',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80',
     badge: 'Student Portal'
   },
@@ -26,7 +26,7 @@ const PERSONAS = [
     name: 'Murugesan K.',
     title: 'Senior Field Technician',
     dept: 'Maintenance & Electrical',
-    email: 'murugesan.staff@citchennai.net',
+    email: 'murugesan.staff@faculty.net',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&h=120&q=80',
     badge: 'Facility Ops'
   },
@@ -35,7 +35,7 @@ const PERSONAS = [
     name: 'Dr. K. Praveen',
     title: 'Operations Director',
     dept: 'Institutional Lead',
-    email: 'praveen.admin@citchennai.net',
+    email: 'praveen.admin@faculty.net',
     avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80',
     badge: 'Lead Admin'
   }
@@ -66,7 +66,7 @@ export default function Login() {
       if (!value.trim()) {
         error = 'Email address is required.';
       } else if (!COLLEGE_EMAIL_REGEX.test(value.trim())) {
-        error = 'Please use your official college email address (@citchennai.net).';
+        error = 'Please enter a valid email address.';
       }
     } else if (name === 'password') {
       if (!value) {
@@ -163,7 +163,7 @@ export default function Login() {
             Welcome Back
           </h2>
           <p className="typography-card-desc text-xs sm:text-sm text-ink-muted">
-            Sign in with your CIT Chennai credentials to continue.
+            Sign in with your college credentials to continue.
           </p>
         </div>
 
@@ -247,14 +247,14 @@ export default function Login() {
             name="email"
             type="email"
             label="College Email Address"
-            placeholder="e.g. name.dept2025@citchennai.net"
+            placeholder="e.g. user@student.net or user@faculty.net"
             value={formData.email}
             onChange={handleChange}
             onBlur={handleBlur}
             error={errors.email}
             icon={Mail}
             required
-            helperText="Use your official college email (@citchennai.net)"
+            helperText="Enter your @student.net or @faculty.net email"
             autoComplete="email"
             disabled={isLoading}
           />

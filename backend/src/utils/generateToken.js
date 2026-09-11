@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
  * @returns {string} JWT Token
  */
 export const generateToken = (user) => {
-  const secret = process.env.JWT_SECRET || 'cpi_jwt_secret_key_cit_chennai_2026';
+  const secret = process.env.JWT_SECRET || 'cpi_jwt_secret_key_campus_problem_intelligence_2026';
   
   return jwt.sign(
     {

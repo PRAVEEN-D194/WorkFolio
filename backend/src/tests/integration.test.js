@@ -28,14 +28,14 @@ async function runIntegrationTest() {
   await connectDB();
 
   // Cleanup past test data
-  await User.deleteMany({ email: /e2e.*@citchennai\.net/ });
+  await User.deleteMany({ email: /e2e.*@gmail\.com/ });
   await Problem.deleteMany({ title: /E2E/ });
 
   // 1. User Registration & JWT
   console.log('--- Step 1 & 2: Student Registration & Authentication ---');
   const student = await User.create({
     name: 'E2E Test Student',
-    email: 'e2e.student@citchennai.net',
+    email: 'e2e.student@gmail.com',
     password: 'Password@123',
     role: 'student',
     department: 'Computer Science'
@@ -184,7 +184,7 @@ async function runIntegrationTest() {
   assert(problemDetail.status === 'Rejected', 'Problem status changed to Rejected');
 
   // Cleanup test artifacts
-  await User.deleteMany({ email: /e2e.*@citchennai\.net/ });
+  await User.deleteMany({ email: /e2e.*@gmail\.com/ });
   await Problem.deleteMany({ title: /E2E/ });
   await ProblemUpdate.deleteMany({ problem: submittedProblem._id });
 

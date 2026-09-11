@@ -30,15 +30,15 @@ export default function LandingLogin() {
   const handleSelectRole = async (role) => {
     setCurrentRole(role);
     if (role === 'Student') {
-      await login({ email: 'praveen.student@citchennai.net', password: 'password', rememberMe: true });
+      await login({ email: 'praveen.student@student.net', password: 'password', rememberMe: true });
       await refreshData();
       navigate('/student');
     } else if (role === 'Staff') {
-      await login({ email: 'murugesan.staff@citchennai.net', password: 'password', rememberMe: true });
+      await login({ email: 'murugesan.staff@faculty.net', password: 'password', rememberMe: true });
       await refreshData();
       navigate('/staff');
     } else {
-      await login({ email: 'praveen.admin@citchennai.net', password: 'password', rememberMe: true });
+      await login({ email: 'praveen.admin@faculty.net', password: 'password', rememberMe: true });
       await refreshData();
       navigate('/admin');
     }
@@ -57,8 +57,6 @@ export default function LandingLogin() {
           <div className="inline-flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full badge-ice text-xs font-semibold shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Official Campus Infrastructure Platform</span>
-            {/* <span className="text-blue-300">•</span>
-            <span>Chennai Institute of Technology</span> */}
           </div>
 
           {/* Hero Heading */}

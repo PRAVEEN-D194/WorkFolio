@@ -72,7 +72,7 @@ const DEFAULT_REPORTS = [
     status: 'Resolved',
     created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
     user_name: 'V Sanjith',
-    user_email: 'sanjith.student@citchennai.net',
+    user_email: 'sanjith.student@gmail.com',
     ai_summary: 'Wi-Fi signal drops completely in Block C 3rd floor labs during class sessions.',
     priority_score: 95
   },
@@ -87,7 +87,7 @@ const DEFAULT_REPORTS = [
     status: 'In Progress',
     created_at: new Date(Date.now() - 86400000).toISOString(),
     user_name: 'Litheshwaramoorthi S',
-    user_email: 'lithesh.student@citchennai.net',
+    user_email: 'lithesh.student@gmail.com',
     ai_summary: 'Gateway timeout when connecting to student portal inside C-Block.',
     priority_score: 92
   },
@@ -102,7 +102,7 @@ const DEFAULT_REPORTS = [
     status: 'In Progress',
     created_at: new Date(Date.now() - 3600000 * 8).toISOString(),
     user_name: 'Farhan Sohail J',
-    user_email: 'farhan.student@citchennai.net',
+    user_email: 'farhan.student@gmail.com',
     ai_summary: 'All access points blinking red on C Block 1st floor.',
     priority_score: 94
   },
@@ -117,7 +117,7 @@ const DEFAULT_REPORTS = [
     status: 'Reported',
     created_at: new Date(Date.now() - 3600000 * 4).toISOString(),
     user_name: 'Kavitha R',
-    user_email: 'kavitha.student@citchennai.net',
+    user_email: 'kavitha.student@gmail.com',
     ai_summary: 'Ethernet switch offline in Lab 4.',
     priority_score: 88
   },
@@ -132,7 +132,7 @@ const DEFAULT_REPORTS = [
     status: 'Reported',
     created_at: new Date(Date.now() - 3600000 * 2).toISOString(),
     user_name: 'Anand K',
-    user_email: 'anand.student@citchennai.net',
+    user_email: 'anand.student@gmail.com',
     ai_summary: 'Repeated DHCP assignment errors across faculty desks.',
     priority_score: 90
   },
@@ -147,7 +147,7 @@ const DEFAULT_REPORTS = [
     status: 'In Progress',
     created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
     user_name: 'Rahul M',
-    user_email: 'rahul.student@citchennai.net',
+    user_email: 'rahul.student@gmail.com',
     ai_summary: 'Zero water pressure in overhead tank line servicing 3rd floor.',
     priority_score: 88
   },
@@ -162,7 +162,7 @@ const DEFAULT_REPORTS = [
     status: 'Acknowledged',
     created_at: new Date(Date.now() - 86400000).toISOString(),
     user_name: 'Dinesh B',
-    user_email: 'dinesh.student@citchennai.net',
+    user_email: 'dinesh.student@gmail.com',
     ai_summary: 'Continuous water pooling along corridor floor.',
     priority_score: 84
   },
@@ -177,7 +177,7 @@ const DEFAULT_REPORTS = [
     status: 'Reported',
     created_at: new Date(Date.now() - 3600000 * 6).toISOString(),
     user_name: 'Manoj S',
-    user_email: 'manoj.student@citchennai.net',
+    user_email: 'manoj.student@gmail.com',
     ai_summary: 'Taps running dry across all Hostel B west wing toilets.',
     priority_score: 86
   },
@@ -192,7 +192,7 @@ const DEFAULT_REPORTS = [
     status: 'Resolved',
     created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     user_name: 'Suresh P',
-    user_email: 'suresh.student@citchennai.net',
+    user_email: 'suresh.student@gmail.com',
     ai_summary: 'Ballast failure causing continuous strobe effect.',
     priority_score: 78
   },
@@ -207,7 +207,7 @@ const DEFAULT_REPORTS = [
     status: 'In Progress',
     created_at: new Date(Date.now() - 3600000 * 5).toISOString(),
     user_name: 'Deepak V',
-    user_email: 'deepak.student@citchennai.net',
+    user_email: 'deepak.student@gmail.com',
     ai_summary: 'Burning odor and audible arcing near electrical distribution board.',
     priority_score: 93
   },
@@ -222,7 +222,7 @@ const DEFAULT_REPORTS = [
     status: 'Acknowledged',
     created_at: new Date(Date.now() - 86400000).toISOString(),
     user_name: 'Sneha T',
-    user_email: 'sneha.student@citchennai.net',
+    user_email: 'sneha.student@gmail.com',
     ai_summary: 'Ambient temperature exceeding 31C in silent study hall.',
     priority_score: 74
   },
@@ -237,7 +237,7 @@ const DEFAULT_REPORTS = [
     status: 'Reported',
     created_at: new Date(Date.now() - 3600000 * 3).toISOString(),
     user_name: 'Pooja G',
-    user_email: 'pooja.student@citchennai.net',
+    user_email: 'pooja.student@gmail.com',
     ai_summary: 'Organic waste overflow near rear kitchen entrance.',
     priority_score: 65
   }
@@ -346,20 +346,20 @@ export function AppProvider({ children }) {
   const [clusters, setClusters] = useState(DEFAULT_CLUSTERS);
   const [reports, setReports] = useState(DEFAULT_REPORTS);
   const [departments, setDepartments] = useState([
-    { id: 'IT', name: 'Information Technology & Wi-Fi', head: 'Dr. K. Senthil', workloadLevel: 'High', averageResolutionHours: 4.2, email: 'it.helpdesk@citchennai.net' },
-    { id: 'Maintenance', name: 'Campus Maintenance & Electrical', head: 'Er. S. Murugesan', workloadLevel: 'Medium', averageResolutionHours: 8.5, email: 'facilities@citchennai.net' },
-    { id: 'Housekeeping', name: 'Sanitation & Hygiene', head: 'Mrs. R. Lakshmi', workloadLevel: 'Low', averageResolutionHours: 2.1, email: 'hygiene@citchennai.net' },
-    { id: 'Hostel Administration', name: 'Student Residential Housing', head: 'Prof. V. Rajesh', workloadLevel: 'Medium', averageResolutionHours: 6.0, email: 'hostel.warden@citchennai.net' },
-    { id: 'Security / Administration', name: 'Safety & Surveillance Operations', head: 'Capt. M. Balaji', workloadLevel: 'Low', averageResolutionHours: 1.5, email: 'security@citchennai.net' }
+    { id: 'IT', name: 'Information Technology & Wi-Fi', head: 'Dr. K. Senthil', workloadLevel: 'High', averageResolutionHours: 4.2, email: 'it.helpdesk@gmail.com' },
+    { id: 'Maintenance', name: 'Campus Maintenance & Electrical', head: 'Er. S. Murugesan', workloadLevel: 'Medium', averageResolutionHours: 8.5, email: 'facilities@gmail.com' },
+    { id: 'Housekeeping', name: 'Sanitation & Hygiene', head: 'Mrs. R. Lakshmi', workloadLevel: 'Low', averageResolutionHours: 2.1, email: 'hygiene@gmail.com' },
+    { id: 'Hostel Administration', name: 'Student Residential Housing', head: 'Prof. V. Rajesh', workloadLevel: 'Medium', averageResolutionHours: 6.0, email: 'hostel.warden@gmail.com' },
+    { id: 'Security / Administration', name: 'Safety & Surveillance Operations', head: 'Capt. M. Balaji', workloadLevel: 'Low', averageResolutionHours: 1.5, email: 'security@gmail.com' }
   ]);
   const [loading, setLoading] = useState(false);
   const [activeNotification, setActiveNotification] = useState(null);
 
   // Fallback preset profiles for fast previewing
   const defaultProfiles = {
-    Student: { name: 'Praveen D', email: 'praveen.student@citchennai.net', id: 'u-student-01', dept: 'CSE' },
-    Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@citchennai.net', id: 'u-staff-01', dept: 'Maintenance' },
-    Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@citchennai.net', id: 'u-admin-01', dept: 'IT & Infrastructure' }
+    Student: { name: 'Praveen D', email: 'praveen.student@student.net', id: 'u-student-01', dept: 'CSE' },
+    Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@faculty.net', id: 'u-staff-01', dept: 'Maintenance' },
+    Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@faculty.net', id: 'u-admin-01', dept: 'IT & Infrastructure' }
   };
 
   // Active user profile based on authenticated user or active role
@@ -422,10 +422,10 @@ export function AppProvider({ children }) {
     // If no token or role mismatch, authenticate with demo account for seamless experience
     if (!currentToken || (currentUserRole && currentUserRole !== target)) {
       const creds = target === 'admin'
-        ? { email: 'praveen.admin@citchennai.net', password: 'password' }
+        ? { email: 'praveen.admin@faculty.net', password: 'password' }
         : target === 'staff'
-        ? { email: 'murugesan.staff@citchennai.net', password: 'password' }
-        : { email: 'praveen.student@citchennai.net', password: 'password' };
+        ? { email: 'murugesan.staff@faculty.net', password: 'password' }
+        : { email: 'praveen.student@student.net', password: 'password' };
       try {
         const res = await authService.login({ ...creds, rememberMe: true });
         if (res.success) {

@@ -3,7 +3,9 @@ import User from '../models/User.js';
 import generateToken from '../utils/generateToken.js';
 import { store } from '../db/store.js';
 
-const COLLEGE_EMAIL_REGEX = /^[^\s@]+@citchennai\.net$/i;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+const STUDENT_EMAIL_REGEX = /^[^\s@]+@student\.net$/i;
+const FACULTY_EMAIL_REGEX = /^[^\s@]+@faculty\.net$/i;
 
 /**
  * Register a new Student or Staff account
@@ -24,28 +26,11 @@ export const register = async (req, res, next) => {
     if (!email || !email.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide your official college email address.'
+        message: 'Please provide your email address.'
       });
     }
 
-    // 2. Strict @citchennai.net College Domain Check
-    const cleanEmail = email.trim().toLowerCase();
-    if (!COLLEGE_EMAIL_REGEX.test(cleanEmail)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Please use your official college email address (@citchennai.net).'
-      });
-    }
-
-    // 3. Password validation
-    if (!password || typeof password !== 'string' || password.length < 6) {
-      return res.status(400).json({
-        success: false,
-        message: 'Password must be at least 6 characters long.'
-      });
-    }
-
-    // 4. Strict Role Validation - Disallow Admin signup
+    // 2. Role validation
     const normalizedRole = (role || 'student').trim().toLowerCase();
     if (normalizedRole === 'admin') {
       return res.status(403).json({
@@ -61,12 +46,38 @@ export const register = async (req, res, next) => {
       });
     }
 
+    // 3. Role-based email domain check
+    const cleanEmail = email.trim().toLowerCase();
+    if (normalizedRole === 'student') {
+      if (!STUDENT_EMAIL_REGEX.test(cleanEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Student registration requires an email ending with @student.net'
+        });
+      }
+    } else if (normalizedRole === 'staff') {
+      if (!FACULTY_EMAIL_REGEX.test(cleanEmail)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Faculty registration requires an email ending with @faculty.net'
+        });
+      }
+    }
+
+    // 4. Password validation
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Password must be at least 6 characters long.'
+      });
+    }
+
     // 5. Check if user already exists
     const existingUser = await User.findOne({ email: cleanEmail });
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: 'An account with this college email address already exists.'
+        message: 'An account with this email address already exists.'
       });
     }
 
@@ -114,7 +125,7 @@ export const login = async (req, res, next) => {
     if (!email || !email.trim()) {
       return res.status(400).json({
         success: false,
-        message: 'Please enter your college email address.'
+        message: 'Please enter your email address.'
       });
     }
 
@@ -125,12 +136,12 @@ export const login = async (req, res, next) => {
       });
     }
 
-    // 2. Strict @citchennai.net College Domain Check
+    // 2. Email format check
     const cleanEmail = email.trim().toLowerCase();
-    if (!COLLEGE_EMAIL_REGEX.test(cleanEmail)) {
+    if (!EMAIL_REGEX.test(cleanEmail)) {
       return res.status(400).json({
         success: false,
-        message: 'Please use your official college email address (@citchennai.net).'
+        message: 'Please provide a valid email address.'
       });
     }
 

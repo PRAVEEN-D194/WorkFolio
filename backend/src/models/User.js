@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-const collegeEmailRegex = /^[^\s@]+@citchennai\.net$/i;
+const STUDENT_EMAIL_REGEX = /^[^\s@]+@student\.net$/i;
+const FACULTY_EMAIL_REGEX = /^[^\s@]+@faculty\.net$/i;
 
 const userSchema = new mongoose.Schema(
   {
@@ -17,7 +18,20 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
-      match: [collegeEmailRegex, 'Please use your official college email address (@citchennai.net).']
+      validate: {
+        validator: function(val) {
+          const r = (this && this.role ? this.role : '').toLowerCase();
+          if (r === 'student') return STUDENT_EMAIL_REGEX.test(val);
+          if (r === 'staff') return FACULTY_EMAIL_REGEX.test(val);
+          return STUDENT_EMAIL_REGEX.test(val) || FACULTY_EMAIL_REGEX.test(val);
+        },
+        message: function(props) {
+          const r = (this && this.role ? this.role : '').toLowerCase();
+          if (r === 'student') return 'Student email must end with @student.net';
+          if (r === 'staff') return 'Faculty email must end with @faculty.net';
+          return 'Student email must end with @student.net and Faculty email must end with @faculty.net';
+        }
+      }
     },
     password: {
       type: String,

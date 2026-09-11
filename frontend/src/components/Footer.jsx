@@ -32,12 +32,12 @@ export default function Footer() {
               </Link>
               <span className="text-slate-300">|</span>
               <span className="text-xs font-semibold text-slate-600">
-                CIT Chennai
+                Campus Portal
               </span>
             </div>
 
             <p className="text-xs text-slate-500 leading-relaxed">
-              Autonomous campus infrastructure intelligence and transparent problem resolution for Chennai Institute of Technology.
+              Autonomous campus infrastructure intelligence and transparent problem resolution for college campuses.
             </p>
 
             {/* Live Operational Status */}
@@ -138,13 +138,13 @@ export default function Footer() {
               Facilities Desk
             </span>
             <p className="text-[11px] leading-relaxed">
-              Sarathy Nagar, Kundrathur, Chennai - 600069
+              Central Campus Administration, Facilities Management
             </p>
             <p className="text-[11px]">
-              Helpline: <strong className="text-slate-800">+91 (044) 7111 9111</strong>
+              Helpline: <strong className="text-slate-800">+1 (800) 555-0199</strong>
             </p>
             <p className="text-[11px]">
-              Email: <a href="mailto:facilities@citchennai.net" className="text-[#1E2A78] hover:underline">facilities@citchennai.net</a>
+              Email: <a href="mailto:facilities@gmail.com" className="text-[#1E2A78] hover:underline">facilities@gmail.com</a>
             </p>
           </div>
 
@@ -153,7 +153,7 @@ export default function Footer() {
         {/* Bottom Bar: Copyright & Back-to-Top */}
         <div className="pt-4 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
           <p>
-            © {new Date().getFullYear()} Chennai Institute of Technology. All rights reserved.
+            © {new Date().getFullYear()} Campus Problem Intelligence. All rights reserved.
           </p>
 
           <div className="flex items-center space-x-4">

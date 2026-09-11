@@ -8,7 +8,7 @@ export function verifyToken(token) {
   try {
     if (!token || typeof token !== 'string') return null;
     const cleanToken = token.startsWith('Bearer ') ? token.slice(7).trim() : token.trim();
-    const secret = process.env.JWT_SECRET || 'cpi_jwt_secret_key_cit_chennai_2026';
+    const secret = process.env.JWT_SECRET || 'cpi_jwt_secret_key_campus_problem_intelligence_2026';
     
     // Primary: standard jsonwebtoken verification
     try {

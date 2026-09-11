@@ -49,7 +49,7 @@ class DataStore {
       {
         id: 'u-admin-01',
         name: 'Praveen D (Lead Admin)',
-        email: 'praveen.admin@citchennai.net',
+        email: 'praveen.admin@faculty.net',
         role: 'Admin',
         department: 'IT & Infrastructure',
         passwordHash: defaultPasswordHash
@@ -57,7 +57,7 @@ class DataStore {
       {
         id: 'u-staff-01',
         name: 'Er. S. Murugesan',
-        email: 'murugesan.staff@citchennai.net',
+        email: 'murugesan.staff@faculty.net',
         role: 'Staff',
         department: 'Maintenance',
         passwordHash: defaultPasswordHash
@@ -65,7 +65,7 @@ class DataStore {
       {
         id: 'u-student-01',
         name: 'Praveen D',
-        email: 'praveen.student@citchennai.net',
+        email: 'praveen.student@student.net',
         role: 'Student',
         department: 'Computer Science',
         passwordHash: defaultPasswordHash
@@ -73,7 +73,7 @@ class DataStore {
       {
         id: 'u-student-02',
         name: 'Farhan Sohail J',
-        email: 'farhan.student@citchennai.net',
+        email: 'farhan.student@student.net',
         role: 'Student',
         department: 'Computer Science',
         passwordHash: defaultPasswordHash
@@ -84,8 +84,11 @@ class DataStore {
       const existing = this.users.find(u => u.email && u.email.toLowerCase() === seedUser.email.toLowerCase());
       if (!existing) {
         this.users.push(seedUser);
-      } else if (!existing.passwordHash) {
-        existing.passwordHash = defaultPasswordHash;
+      } else {
+        existing.email = seedUser.email;
+        if (!existing.passwordHash) {
+          existing.passwordHash = defaultPasswordHash;
+        }
       }
     });
   }
@@ -114,7 +117,7 @@ class DataStore {
     const adminUser = {
       id: 'u-admin-01',
       name: 'Praveen D (Lead Admin)',
-      email: 'praveen.admin@citchennai.net',
+      email: 'praveen.admin@faculty.net',
       role: 'Admin',
       department: 'IT & Infrastructure',
       passwordHash: defaultPasswordHash
@@ -122,7 +125,7 @@ class DataStore {
     const staffUser = {
       id: 'u-staff-01',
       name: 'Er. S. Murugesan',
-      email: 'murugesan.staff@citchennai.net',
+      email: 'murugesan.staff@faculty.net',
       role: 'Staff',
       department: 'Maintenance',
       passwordHash: defaultPasswordHash
@@ -130,7 +133,7 @@ class DataStore {
     const studentUser1 = {
       id: 'u-student-01',
       name: 'Praveen D',
-      email: 'praveen.student@citchennai.net',
+      email: 'praveen.student@student.net',
       role: 'Student',
       department: 'Computer Science',
       passwordHash: defaultPasswordHash
@@ -138,7 +141,7 @@ class DataStore {
     const studentUser2 = {
       id: 'u-student-02',
       name: 'Farhan Sohail J',
-      email: 'farhan.student@citchennai.net',
+      email: 'farhan.student@student.net',
       role: 'Student',
       department: 'Computer Science',
       passwordHash: defaultPasswordHash
