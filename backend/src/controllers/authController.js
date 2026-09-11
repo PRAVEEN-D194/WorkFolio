@@ -256,10 +256,22 @@ export const getMe = async (req, res, next) => {
  * POST /api/auth/logout
  */
 export const logout = async (req, res) => {
-  return res.json({
-    success: true,
-    message: 'Logged out successfully.'
-  });
+  try {
+    res.clearCookie('token', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production'
+    });
+    return res.json({
+      success: true,
+      message: 'Logged out successfully.'
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: 'Logout failed.'
+    });
+  }
 };
 
 export const authController = {

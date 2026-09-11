@@ -37,21 +37,21 @@ export default function CommandCenter() {
 
   const clusterAttachedReports = activeCluster
     ? (reportList.filter(r => r.cluster_id === activeCluster.id).length > 0
-        ? reportList.filter(r => r.cluster_id === activeCluster.id)
-        : (activeCluster.reports || []))
+      ? reportList.filter(r => r.cluster_id === activeCluster.id)
+      : (activeCluster.reports || []))
     : [];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8 animate-fadeIn">
-      
+
       {/* Control Room Header with Director Persona */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-slate-200 pb-6">
         <div className="flex items-center space-x-4">
-          <img
+          {/* <img
             src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&h=160&q=80"
             alt="Dr. K. Praveen Operations Director"
             className="w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-md shrink-0"
-          />
+          /> */}
           <div className="space-y-1 text-left">
             <div className="flex items-center space-x-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -62,9 +62,9 @@ export default function CommandCenter() {
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
               Infrastructure Command Center
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
+            {/* <p className="text-xs sm:text-sm text-slate-500">
               Campus operations oversight for <strong className="text-slate-800">Dr. K. Praveen</strong> (Chief Operations Officer).
-            </p>
+            </p> */}
           </div>
         </div>
 
@@ -77,7 +77,7 @@ export default function CommandCenter() {
 
       {/* Top KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        
+
         <div className="glass-kpi p-6 space-y-1">
           <span className="text-xs text-slate-500 block uppercase tracking-wider font-bold">Open Incidents</span>
           <div className="font-heading text-4xl font-extrabold text-slate-900">{totalOpenIssues}</div>
@@ -106,7 +106,7 @@ export default function CommandCenter() {
 
       {/* Main Work Area: Priority Queue (Left) & Active Cluster Breakdown (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
+
         {/* Priority Queue (5 cols) */}
         <div className="lg:col-span-5 space-y-3">
           <div className="flex items-center justify-between">
@@ -126,11 +126,10 @@ export default function CommandCenter() {
                 <div
                   key={cluster.id}
                   onClick={() => setSelectedClusterId(cluster.id)}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 text-left ${
-                    isSelected
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-start gap-3.5 text-left ${isSelected
                       ? 'bg-white/95 border-[#1E2A78] ring-2 ring-[#1E2A78]/15 shadow-sm backdrop-blur-md'
                       : 'glass-card hover:border-slate-300'
-                  }`}
+                    }`}
                 >
                   <img
                     src={getCategoryThumbnail(cluster.category)}
@@ -169,7 +168,7 @@ export default function CommandCenter() {
         <div className="lg:col-span-7">
           {activeCluster ? (
             <div className="glass-card p-6 sm:p-8 space-y-6 text-left">
-              
+
               {/* Active Cluster Visual Banner */}
               <div className="h-36 relative overflow-hidden rounded-2xl">
                 <img

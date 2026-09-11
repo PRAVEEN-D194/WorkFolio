@@ -407,7 +407,7 @@ export default function StudentHome() {
           </label>
 
           <div className="text-xs text-slate-500">
-            Reporter: <strong className="text-slate-900 font-semibold">{isAnonymous ? 'Anonymous' : currentUser.name}</strong>
+            Reporter: <strong className="text-slate-900 font-semibold">{isAnonymous ? 'Anonymous' : (currentUser?.name || 'Student')}</strong>
           </div>
         </div>
 

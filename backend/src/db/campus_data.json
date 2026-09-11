@@ -3136,7 +3136,7 @@
         0,
         0
       ],
-      "cluster_id": "c-water-hostel-b",
+      "cluster_id": null,
       "clusterTitle": "Hostel B Water Supply Breakdown",
       "priority_score": 74
     },
@@ -3148,13 +3148,14 @@
       "severity": 95,
       "cluster_id": "c-wifi-block-c",
       "department_id": "IT",
-      "status": "In Progress",
+      "status": "Resolved",
       "created_at": "2026-09-09T10:59:40.189Z",
       "user_name": "V Sanjith",
       "ai_summary": "Wi-Fi service is unavailable in Block C.",
       "priority_score": 95,
       "user_id": "u-student-01",
-      "is_anonymous": false
+      "is_anonymous": false,
+      "resolved_at": "2026-09-11T09:38:40.464Z"
     },
     {
       "id": "r-02",
@@ -3228,7 +3229,7 @@
       "severity": 90,
       "cluster_id": "c-water-hostel-b",
       "department_id": "Maintenance",
-      "status": "In Progress",
+      "status": "Acknowledged",
       "created_at": "2026-09-10T08:59:40.189Z",
       "user_name": "Rahul M",
       "ai_summary": "Water shortage in 3rd floor restrooms of Hostel B.",
@@ -3362,12 +3363,12 @@
       "title": "Hostel B Water Supply Breakdown",
       "category": "Plumbing",
       "location": "Hostel B",
-      "report_count": 4,
-      "priority_score": 74,
+      "report_count": 3,
+      "priority_score": 81,
       "priorityBreakdown": {
-        "priorityScore": 74,
-        "severity": 60,
-        "frequency": 80,
+        "priorityScore": 81,
+        "severity": 85,
+        "frequency": 72,
         "impact": 88,
         "age": 80
       },
@@ -3397,14 +3398,28 @@
       "status": "Acknowledged",
       "department_id": "Maintenance",
       "previous_incidents_count": 2,
-      "impact_votes": 10,
+      "impact_votes": 11,
       "matching_confidence": 0.91,
       "operational_notes": "Phase imbalance on 1st floor circuit breaker panel.",
       "created_at": "2026-09-08T06:59:40.188Z",
       "updated_at": "2026-09-11T09:20:03.410Z"
     }
   ],
-  "likes": [],
+  "likes": [
+    {
+      "id": "like-1789118653655-3pa6q",
+      "reportId": "c-power-main-block",
+      "userId": "6aa29c4650a37d2761d81e8e",
+      "createdAt": "2026-09-11T09:24:13.655Z"
+    },
+    {
+      "id": "alias-like-1789118653660-igms",
+      "reportId": "c-power-main-block",
+      "problemId": "c-power-main-block",
+      "userId": "isaac@citchennai.net",
+      "createdAt": "2026-09-11T09:24:13.660Z"
+    }
+  ],
   "embeddings": {
     "r-2bb1d9bc": [
       0.09860741678378437,
@@ -15729,6 +15744,51 @@
       "updated_by": "Er. S. Murugesan",
       "notes": "Switch replacement in progress on 2nd floor rack",
       "timestamp": "2026-09-10T00:59:40.189Z"
+    },
+    {
+      "id": "sh-beadde3d",
+      "report_id": "6aa3c6e40b659a9690bdcdad",
+      "old_status": "Attached",
+      "new_status": "Split from cluster",
+      "updated_by": "Praveen D (Lead Admin)",
+      "notes": "Admin manually split report from cluster c-water-hostel-b",
+      "timestamp": "2026-09-11T09:34:07.644Z"
+    },
+    {
+      "id": "sh-474acbcf",
+      "report_id": "r-01",
+      "old_status": "In Progress",
+      "new_status": "Resolved",
+      "updated_by": "Er. S. Murugesan",
+      "notes": "Ticket transitioned to Resolved by field staff Er. S. Murugesan",
+      "timestamp": "2026-09-11T09:38:40.464Z"
+    },
+    {
+      "id": "sh-02e8ccfb",
+      "report_id": "r-06",
+      "old_status": "In Progress",
+      "new_status": "Acknowledged",
+      "updated_by": "st",
+      "notes": "Status updated to Acknowledged by st",
+      "timestamp": "2026-09-11T09:40:48.898Z"
+    },
+    {
+      "id": "sh-f69a7097",
+      "report_id": "r-06",
+      "old_status": "Acknowledged",
+      "new_status": "Reported",
+      "updated_by": "st",
+      "notes": "Status updated to Reported by st",
+      "timestamp": "2026-09-11T09:41:04.114Z"
+    },
+    {
+      "id": "sh-83ec62ff",
+      "report_id": "r-06",
+      "old_status": "Reported",
+      "new_status": "Acknowledged",
+      "updated_by": "st",
+      "notes": "Status updated to Acknowledged by st",
+      "timestamp": "2026-09-11T09:41:05.673Z"
     }
   ],
   "departments": [

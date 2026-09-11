@@ -62,7 +62,7 @@ export default function Navbar() {
   const isLandingPage = location.pathname === '/';
 
   let currentLinks = [];
-  if (isLandingPage || (!isAuthenticated && !user && !localStorage.getItem('cpi_token'))) {
+  if (isLandingPage || !isAuthenticated || !user) {
     currentLinks = [];
   } else if (activeRole === 'admin') {
     currentLinks = adminLinks;
@@ -72,14 +72,14 @@ export default function Navbar() {
     currentLinks = studentLinks;
   }
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setUserDropdownOpen(false);
-    logout();
+    await logout();
     navigate('/login');
   };
 
   const getBrandHome = () => {
-    if (!isAuthenticated && !user && !localStorage.getItem('cpi_token')) return '/';
+    if (!isAuthenticated || !user) return '/';
     if (activeRole === 'admin') return '/admin';
     if (activeRole === 'staff') return '/staff';
     return '/student';
@@ -132,7 +132,7 @@ export default function Navbar() {
         <div className="flex items-center space-x-2 sm:space-x-3">
 
           {/* User Profile & Logout Menu OR Login/Signup Buttons */}
-          {isAuthenticated || user || localStorage.getItem('cpi_token') ? (
+          {isAuthenticated && user ? (
             <div className="relative pl-2 border-l border-slate-200/80" ref={dropdownRef}>
               <button
                 onClick={() => setUserDropdownOpen((prev) => !prev)}
@@ -141,14 +141,14 @@ export default function Navbar() {
                 aria-label="User account menu"
               >
                 <div className="w-8 h-8 rounded-full bg-[#1E2A78] text-white flex items-center justify-center text-xs font-bold font-sans shadow-xs">
-                  {currentUser?.name?.charAt(0) || 'U'}
+                  {user?.name?.charAt(0) || 'U'}
                 </div>
                 <div className="hidden lg:block text-left leading-none pr-1">
                   <span className="text-xs font-semibold text-slate-800 block truncate max-w-[120px]">
-                    {currentUser?.name}
+                    {user?.name}
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5 capitalize">
-                    {currentUser?.role || currentRole}
+                    {user?.role || currentRole}
                   </span>
                 </div>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
@@ -158,10 +158,10 @@ export default function Navbar() {
               {userDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-60 nav-dropdown py-2 z-50 animate-fadeIn text-xs text-slate-800">
                   <div className="px-4 py-2.5 border-b border-slate-200/60 space-y-0.5">
-                    <p className="font-semibold text-slate-900 truncate">{currentUser?.name}</p>
-                    <p className="text-[11px] text-slate-500 truncate">{currentUser?.email}</p>
+                    <p className="font-semibold text-slate-900 truncate">{user?.name}</p>
+                    <p className="text-[11px] text-slate-500 truncate">{user?.email}</p>
                     <span className="inline-block px-2.5 py-0.5 rounded-full bg-blue-50/80 border border-blue-200/60 text-[#1E2A78] text-[10px] uppercase font-bold mt-1">
-                      {currentUser?.role || currentRole}
+                      {user?.role || currentRole}
                     </span>
                   </div>
 
@@ -206,7 +206,7 @@ export default function Navbar() {
           )}
 
           {/* Mobile Menu Toggle (only rendered when there are navigation links or user is authenticated) */}
-          {(currentLinks.length > 0 || isAuthenticated) && (
+          {(currentLinks.length > 0 || (isAuthenticated && user)) && (
             <button
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="md:hidden p-1.5 text-slate-700 hover:bg-blue-50/70 rounded-full cursor-pointer"
@@ -240,7 +240,7 @@ export default function Navbar() {
               </Link>
             );
           })}
-          {isAuthenticated && (
+          {isAuthenticated && user && (
             <button
               onClick={() => {
                 setMobileMenuOpen(false);

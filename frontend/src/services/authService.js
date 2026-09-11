@@ -92,17 +92,23 @@ export const authService = {
    * Check if user is authenticated
    */
   isAuthenticated() {
-    return !!localStorage.getItem(TOKEN_KEY);
+    return Boolean(localStorage.getItem(TOKEN_KEY) && localStorage.getItem(USER_KEY));
   },
 
   /**
    * Logout user and clear stored authentication
    */
-  logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    // Note: keep role or theme preferences if helpful, or reset to Student
-    sessionStorage.removeItem('cpi_session_only');
+  async logout() {
+    try {
+      await AuthAPI.logout();
+    } catch (e) {
+      // Non-blocking if offline or session already terminated
+    } finally {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      localStorage.removeItem(ROLE_KEY);
+      sessionStorage.removeItem('cpi_session_only');
+    }
   }
 };
 

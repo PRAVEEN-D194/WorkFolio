@@ -355,19 +355,14 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [activeNotification, setActiveNotification] = useState(null);
 
-  // Fallback preset profiles for fast previewing
-  const defaultProfiles = {
-    Student: { name: 'Praveen D', email: 'praveen.student@student.net', id: 'u-student-01', dept: 'CSE' },
-    Staff: { name: 'Er. S. Murugesan', email: 'murugesan.staff@faculty.net', id: 'u-staff-01', dept: 'Maintenance' },
-    Admin: { name: 'Praveen D (Lead Admin)', email: 'praveen.admin@faculty.net', id: 'u-admin-01', dept: 'IT & Infrastructure' }
-  };
-
-  // Active user profile based on authenticated user or active role
-  const currentUser = user || defaultProfiles[currentRole] || defaultProfiles.Student;
+  // Active user profile based strictly on authenticated user session
+  const currentUser = user || null;
 
   useEffect(() => {
-    localStorage.setItem('cpi_role', currentRole);
-  }, [currentRole]);
+    if (user?.role) {
+      localStorage.setItem('cpi_role', user.role);
+    }
+  }, [user]);
 
   useEffect(() => {
     // Strictly enforce light theme
@@ -404,48 +399,22 @@ export function AppProvider({ children }) {
     return result;
   };
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-    setToken(null);
-    setCurrentRole('Student');
-    notify('You have been logged out.', 'info');
-  };
-
-  // Fast auto-authentication for seamless previewing & demo access
-  const ensureSession = async (targetRole = currentRole) => {
-    let currentToken = authService.getToken();
-    const target = (targetRole || 'Student').toLowerCase();
-    const storedUser = authService.getUser();
-    const currentUserRole = (storedUser?.role || user?.role || '').toLowerCase();
-
-    // If no token or role mismatch, authenticate with demo account for seamless experience
-    if (!currentToken || (currentUserRole && currentUserRole !== target)) {
-      const creds = target === 'admin'
-        ? { email: 'praveen.admin@faculty.net', password: 'password' }
-        : target === 'staff'
-        ? { email: 'murugesan.staff@faculty.net', password: 'password' }
-        : { email: 'praveen.student@student.net', password: 'password' };
-      try {
-        const res = await authService.login({ ...creds, rememberMe: true });
-        if (res.success) {
-          setUser(res.user);
-          setToken(res.token);
-          currentToken = res.token;
-        }
-      } catch (err) {
-        console.warn('Auto-session initialization warning:', err.message);
-      }
+  const logout = async () => {
+    try {
+      await authService.logout();
+    } catch (err) {
+      console.warn('Logout notice:', err);
+    } finally {
+      setUser(null);
+      setToken(null);
+      setCurrentRole('Student');
+      notify('You have been logged out.', 'info');
     }
-    return currentToken;
   };
 
   const refreshData = async () => {
     try {
       setLoading(true);
-
-      // Ensure active token is present so backend identifies the user
-      await ensureSession();
 
       // 1. Fetch Clusters (with MongoDB like status attached)
       try {
@@ -458,34 +427,36 @@ export function AppProvider({ children }) {
         // Clusters optional
       }
 
-
-      // 2. Fetch Real Problems from Backend
-      try {
-        let fetchedRaw = [];
-
+      // 2. Fetch Real Problems from Backend (if token is available)
+      const activeToken = authService.getToken();
+      if (activeToken) {
         try {
-          const res = await ReportAPI.getReports();
-          fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
-        } catch (rErr) {
-          console.warn('Reports fetch notice:', rErr.message);
-        }
+          let fetchedRaw = [];
 
-        // If empty, try getMyReports
-        if (!fetchedRaw || fetchedRaw.length === 0) {
           try {
-            const myRes = await ReportAPI.getMyReports();
-            fetchedRaw = myRes.data?.data || myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
-          } catch (mErr) {
-            console.warn('MyReports fetch notice:', mErr.message);
+            const res = await ReportAPI.getReports();
+            fetchedRaw = res.data?.data || res.data?.reports || (Array.isArray(res.data) ? res.data : []);
+          } catch (rErr) {
+            // Handled below if staff access forbidden
           }
-        }
 
-        if (Array.isArray(fetchedRaw) && fetchedRaw.length > 0) {
-          const formatted = fetchedRaw.map(formatProblemToReport).filter(Boolean);
-          setReports(formatted);
+          // If empty or regular student, fetch user's reports
+          if (!fetchedRaw || fetchedRaw.length === 0) {
+            try {
+              const myRes = await ReportAPI.getMyReports();
+              fetchedRaw = myRes.data?.data || myRes.data?.reports || (Array.isArray(myRes.data) ? myRes.data : []);
+            } catch (mErr) {
+              // Non-blocking
+            }
+          }
+
+          if (Array.isArray(fetchedRaw) && fetchedRaw.length > 0) {
+            const formatted = fetchedRaw.map(formatProblemToReport).filter(Boolean);
+            setReports(formatted);
+          }
+        } catch (rErr) {
+          console.warn('Problems fetch error:', rErr.message);
         }
-      } catch (rErr) {
-        console.warn('Problems fetch error:', rErr.message);
       }
 
       // 3. Fetch Departments from MongoDB
@@ -524,13 +495,13 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     refreshData();
-  }, [currentRole]);
+  }, [user]);
 
   return (
     <AppContext.Provider value={{
       user,
       token,
-      isAuthenticated: !!token || !!user,
+      isAuthenticated: Boolean(token && user),
       login,
       signup,
       logout,

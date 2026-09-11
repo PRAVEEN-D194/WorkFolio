@@ -56,8 +56,8 @@ export default function Unauthorized() {
           </button>
 
           <button
-            onClick={() => {
-              logout();
+            onClick={async () => {
+              await logout();
               navigate('/login', { replace: true });
             }}
             className="w-full py-2 px-4 rounded-input bg-surface border border-border text-ink-muted hover:text-ink text-xs font-medium transition-colors flex items-center justify-center space-x-1.5 cursor-pointer"

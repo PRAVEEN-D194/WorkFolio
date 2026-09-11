@@ -7,14 +7,31 @@ const api = axios.create({
   }
 });
 
-// Attach JWT token to outgoing requests if present
+// Attach JWT token to outgoing requests if present, delete header if not
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('cpi_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
   }
   return config;
 }, (error) => Promise.reject(error));
+
+// Catch 401 unauthorized errors to clear stale storage if token was rejected
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      if (localStorage.getItem('cpi_token')) {
+        localStorage.removeItem('cpi_token');
+        localStorage.removeItem('cpi_user');
+        localStorage.removeItem('cpi_role');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const AuthAPI = {
   login: (credentials) => api.post('/auth/login', credentials),

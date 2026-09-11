@@ -21,7 +21,7 @@ export default function ProtectedRoute({ children, allowedRoles }) {
   }
 
   // If not authenticated, redirect to /login
-  if (!isAuthenticated && !token && !storedUser) {
+  if (!isAuthenticated || !token || !storedUser || !user) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
