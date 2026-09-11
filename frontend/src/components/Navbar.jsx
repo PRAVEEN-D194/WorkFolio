@@ -59,15 +59,11 @@ export default function Navbar() {
     { label: 'Analytics', path: '/admin/analytics' }
   ];
 
-  const publicLinks = [
-    { label: 'Home', path: '/' },
-    { label: 'Sign In', path: '/login' },
-    { label: 'Sign Up', path: '/signup' }
-  ];
+  const isLandingPage = location.pathname === '/';
 
   let currentLinks = [];
-  if (!isAuthenticated && !user && !localStorage.getItem('cpi_token')) {
-    currentLinks = publicLinks;
+  if (isLandingPage || (!isAuthenticated && !user && !localStorage.getItem('cpi_token'))) {
+    currentLinks = [];
   } else if (activeRole === 'admin') {
     currentLinks = adminLinks;
   } else if (activeRole === 'staff') {
@@ -194,14 +190,14 @@ export default function Navbar() {
             <div className="flex items-center space-x-2 pl-2 border-l border-slate-200/80">
               <Link
                 to="/login"
-                className="typography-btn-primary px-4 py-1.5 rounded-full flex items-center space-x-1.5 shadow-xs text-xs"
+                className="typography-btn-primary px-3 sm:px-4 py-1.5 rounded-full flex items-center space-x-1.5 shadow-xs text-xs"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign In</span>
               </Link>
               <Link
                 to="/signup"
-                className="hidden sm:inline-flex typography-btn-secondary px-4 py-1.5 rounded-full items-center space-x-1.5 text-xs"
+                className="inline-flex typography-btn-secondary px-3 sm:px-4 py-1.5 rounded-full items-center space-x-1.5 text-xs"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Sign Up</span>
@@ -209,16 +205,18 @@ export default function Navbar() {
             </div>
           )}
 
-          {/* Mobile Menu Toggle */}
-          <button
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden p-1.5 text-slate-700 hover:bg-blue-50/70 rounded-full cursor-pointer"
-            aria-label="Open mobile navigation"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-            </svg>
-          </button>
+          {/* Mobile Menu Toggle (only rendered when there are navigation links or user is authenticated) */}
+          {(currentLinks.length > 0 || isAuthenticated) && (
+            <button
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-1.5 text-slate-700 hover:bg-blue-50/70 rounded-full cursor-pointer"
+              aria-label="Open mobile navigation"
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={mobileMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
+              </svg>
+            </button>
+          )}
 
         </div>
       </div>

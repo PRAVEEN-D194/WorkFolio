@@ -46,19 +46,19 @@ export default function LandingLogin() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-16 sm:space-y-24 animate-fadeIn">
-      
+
       {/* 1. Split-Hero Section */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center pt-2 sm:pt-6">
-        
+
         {/* Left Column: Authentic Human Copy & Primary Actions */}
         <div className="lg:col-span-7 space-y-6 sm:space-y-7 text-left">
-          
+
           {/* Institutional Trust Badge */}
           <div className="inline-flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full badge-ice text-xs font-semibold shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span>Official Campus Infrastructure Platform</span>
-            <span className="text-blue-300">•</span>
-            <span>Chennai Institute of Technology</span>
+            {/* <span className="text-blue-300">•</span>
+            <span>Chennai Institute of Technology</span> */}
           </div>
 
           {/* Hero Heading */}
@@ -74,8 +74,7 @@ export default function LandingLogin() {
 
           {/* Human, Relatable Subtitle */}
           <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
-            Report infrastructure issues in seconds. From C-Block Wi-Fi drops to hostel maintenance, 
-            WorkFolio combines duplicate reports, prioritizes repairs, and keeps you updated every step of the way.
+            Report infrastructure issues in seconds. From C-Block Wi-Fi drops to hostel maintenance, WorkFolio combines duplicate reports, prioritizes repairs, and keeps you updated every step of the way.
           </p>
 
           {/* Primary Action Buttons */}
@@ -131,7 +130,7 @@ export default function LandingLogin() {
         {/* Right Column: Hero Visual Spotlight Card with Real Campus Photography */}
         <div className="lg:col-span-5 relative">
           <div className="glass-card p-3 sm:p-4 relative overflow-hidden shadow-lg group">
-            
+
             {/* Real Campus Architecture Photography */}
             <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl">
               <img
@@ -145,7 +144,7 @@ export default function LandingLogin() {
             </div>
 
             {/* Floating Live Status Badge: Resolved Incident */}
-            <div className="absolute top-6 left-6 right-auto p-3 rounded-2xl glass-card backdrop-blur-xl border border-white/95 shadow-md flex items-center space-x-3 animate-fadeIn">
+            {/* <div className="absolute top-6 left-6 right-auto p-3 rounded-2xl glass-card backdrop-blur-xl border border-white/95 shadow-md flex items-center space-x-3 animate-fadeIn">
               <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-xs">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
@@ -153,20 +152,20 @@ export default function LandingLogin() {
                 <p className="font-bold text-slate-900 leading-tight">C-Block Wi-Fi Hub Upgraded</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">Resolved in 42 mins • IT Dispatch</p>
               </div>
-            </div>
+            </div> */}
 
             {/* Floating Live Status Badge: Active Recurring Triage */}
             <div className="absolute bottom-6 right-6 left-auto p-3 rounded-2xl glass-card backdrop-blur-xl border border-white/95 shadow-md flex items-center space-x-3 animate-fadeIn">
               <div className="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
                 <Flame className="w-4 h-4" />
               </div>
-              <div className="text-left text-xs">
+              {/* <div className="text-left text-xs">
                 <div className="flex items-center gap-1.5">
                   <span className="font-bold text-slate-900">Priority Score: 88/100</span>
                   <span className="px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Urgent</span>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">3 Reports Merged • Hostel B Water</p>
-              </div>
+              </div> */}
             </div>
 
             {/* Live Campus Sensor Indicator */}
@@ -209,7 +208,7 @@ export default function LandingLogin() {
 
       {/* 3. Photographic Interactive Role Portals */}
       <section className="space-y-8">
-        
+
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <span className="text-xs font-bold px-3 py-1 rounded-full badge-ice uppercase tracking-wider inline-block">
             Choose Your Experience
@@ -223,7 +222,7 @@ export default function LandingLogin() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto w-full">
-          
+
           {/* Student Portal Card with Real Student Life Imagery */}
           <div
             role="button"
@@ -244,7 +243,7 @@ export default function LandingLogin() {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-              
+
               <div className="absolute top-3 left-3">
                 <span className="text-[11px] font-bold px-3 py-1 rounded-full badge-ice uppercase tracking-wider shadow-sm">
                   Student Portal
@@ -319,7 +318,7 @@ export default function LandingLogin() {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-              
+
               <div className="absolute top-3 left-3">
                 <span className="text-[11px] font-bold px-3 py-1 rounded-full badge-emerald uppercase tracking-wider shadow-sm">
                   Facility Ops
@@ -394,7 +393,7 @@ export default function LandingLogin() {
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent" />
-              
+
               <div className="absolute top-3 left-3">
                 <span className="text-[11px] font-bold px-3 py-1 rounded-full badge-lavender uppercase tracking-wider shadow-sm">
                   Lead Admin
@@ -454,7 +453,7 @@ export default function LandingLogin() {
 
       {/* 4. "How WorkFolio Works" (4-Step Problem-to-Resolution Journey) */}
       <section className="space-y-10">
-        
+
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <span className="text-xs font-bold px-3 py-1 rounded-full badge-ice uppercase tracking-wider inline-block">
             Simple & Transparent
@@ -468,7 +467,7 @@ export default function LandingLogin() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          
+
           {/* Step 1 */}
           <div className="glass-card p-6 space-y-3 text-left relative group">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1E2A78] border border-blue-100 flex items-center justify-center font-bold text-sm shadow-2xs">
@@ -534,7 +533,7 @@ export default function LandingLogin() {
         <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">
           Integrated Campus Departments & Infrastructure Units
         </div>
-        
+
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <div className="px-4 py-2 rounded-full bg-white/80 border border-slate-200 text-xs font-medium text-slate-800 flex items-center gap-2 shadow-2xs">
             <Wifi className="w-3.5 h-3.5 text-[#1E2A78]" />
