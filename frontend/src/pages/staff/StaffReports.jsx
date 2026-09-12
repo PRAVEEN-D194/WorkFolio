@@ -104,26 +104,26 @@ export default function StaffReports() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 glass-card text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 p-3 sm:p-4 glass-card text-xs">
         
         {/* Search Input */}
-        <div className="lg:col-span-2 relative">
+        <div className="sm:col-span-2 lg:col-span-2 relative min-w-0">
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search incident descriptions, locations, student names..."
-            className="w-full pl-9 pr-3.5 py-2 glass-input text-slate-900 text-xs"
+            className="w-full min-w-0 max-w-full box-border pl-8 sm:pl-9 pr-3.5 py-1.5 sm:py-2 glass-input text-slate-900 text-xs rounded-lg sm:rounded-xl border-slate-200 focus:border-[#1E2A78]"
           />
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
         </div>
 
         {/* Category Filter */}
-        <div>
+        <div className="min-w-0">
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full py-2 px-3 glass-input text-slate-700 text-xs cursor-pointer"
+            className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-700 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
           >
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
@@ -133,11 +133,11 @@ export default function StaffReports() {
         </div>
 
         {/* Status Filter */}
-        <div>
+        <div className="min-w-0">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-full py-2 px-3 glass-input text-slate-700 text-xs cursor-pointer"
+            className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-700 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
           >
             <option value="ALL">All Statuses</option>
             <option value="Submitted">Submitted / Reported</option>

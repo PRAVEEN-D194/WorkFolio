@@ -225,23 +225,23 @@ export default function RawReports() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="glass-card p-4 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-xs">
+      <div className="glass-card p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 sm:gap-2.5 text-xs">
           
           {/* Search Input */}
-          <div className="lg:col-span-4 relative">
+          <div className="lg:col-span-4 relative min-w-0">
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search reports, student, location, or staff..."
-              className="w-full pl-9 pr-8 py-2 glass-input text-slate-900 text-xs rounded-xl border-slate-200 focus:border-[#1E2A78]"
+              className="w-full min-w-0 max-w-full box-border pl-8 sm:pl-9 pr-7 sm:pr-8 py-1.5 sm:py-2 glass-input text-slate-900 text-xs rounded-lg sm:rounded-xl border-slate-200 focus:border-[#1E2A78]"
             />
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2" />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer"
+                className="absolute right-2 sm:right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -249,11 +249,11 @@ export default function RawReports() {
           </div>
 
           {/* Category Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-xl border-slate-200"
+              className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
             >
               <option value="ALL">All Categories</option>
               <option value="Wi-Fi">Wi-Fi</option>
@@ -267,11 +267,11 @@ export default function RawReports() {
           </div>
 
           {/* Department Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <select
               value={departmentFilter}
               onChange={(e) => setDepartmentFilter(e.target.value)}
-              className="w-full px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-xl border-slate-200"
+              className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
             >
               <option value="ALL">All Departments</option>
               <option value="IT">IT Support</option>
@@ -285,11 +285,11 @@ export default function RawReports() {
           </div>
 
           {/* Staff Assignment Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <select
               value={staffFilter}
               onChange={(e) => setStaffFilter(e.target.value)}
-              className="w-full px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-xl border-slate-200"
+              className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
             >
               <option value="ALL">All Assignments</option>
               <option value="UNASSIGNED">⚠️ Unassigned Only</option>
@@ -305,11 +305,11 @@ export default function RawReports() {
           </div>
 
           {/* Status Filter */}
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 min-w-0">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full px-3 py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-xl border-slate-200"
+              className="w-full min-w-0 max-w-full truncate box-border px-2.5 sm:px-3 py-1.5 sm:py-2 glass-input text-slate-800 text-xs cursor-pointer rounded-lg sm:rounded-xl border-slate-200"
             >
               <option value="ALL">All Statuses</option>
               {STATUS_OPTIONS.map(st => (
@@ -321,7 +321,7 @@ export default function RawReports() {
         </div>
 
         {/* Filter Summary & Quick Reset */}
-        <div className="flex items-center justify-between pt-2 text-xs text-slate-500 border-t border-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-xs text-slate-500 border-t border-slate-100">
           <div>
             Showing <strong className="text-slate-900 font-bold">{filteredReports.length}</strong> of {totalReports} reports
             {hasActiveFilters && (

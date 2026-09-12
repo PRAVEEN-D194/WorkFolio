@@ -7,7 +7,7 @@ export default function AIReadbackModal({ isOpen, onClose, onConfirm, aiData, is
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fadeIn">
       <div className="glass-card w-full max-w-lg p-6 sm:p-8 shadow-2xl relative">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-[#DCE6F8] dark:border-white/10">
           <div className="flex items-center space-x-2.5">
@@ -16,7 +16,7 @@ export default function AIReadbackModal({ isOpen, onClose, onConfirm, aiData, is
               AI Incident Interpretation
             </h3>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="text-ink-muted hover:text-ink p-1 rounded-full cursor-pointer"
             aria-label="Close"
